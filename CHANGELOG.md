@@ -11,6 +11,8 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Prueba que compara cada diccionario de `references/` con el contrato de su tabla: si una columna se agrega, se
+  quita o se renombra en uno y no en el otro, `make test` falla y dice cuál. Cada contrato indica su diccionario.
 - Integración continua con GitHub Actions en cada PR y en cada cambio a `main`: lint, pruebas, construcción de la
   imagen de Docker, pruebas dentro de ella y arranque del tablero.
 - Contratos de calidad con pandera para las 7 tablas de `data/processed` (`src/health_data/calidad/`): columnas,

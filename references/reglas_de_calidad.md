@@ -25,7 +25,7 @@ Localidades de Sonora del ITER 2020 (INEGI-POP-001).
 
 ### Columnas (26)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_inegi-pop-001.md](diccionario_inegi-pop-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -81,7 +81,7 @@ Establecimientos de salud fijos y en operación (SALUD-001).
 
 ### Columnas (30)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_salud-001.md](diccionario_salud-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -133,7 +133,7 @@ Grado de accesibilidad a carretera pavimentada 2020 (CONEVAL-ACC-001).
 
 ### Columnas (10)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_coneval-acc-001.md](diccionario_coneval-acc-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -164,7 +164,7 @@ Municipios de Sonora del Marco Geoestadístico (INEGI-GEO-001).
 
 ### Columnas (6)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_inegi-geo-001.md](diccionario_inegi-geo-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -189,7 +189,7 @@ Localidades amanzanadas (polígonos) del Marco Geoestadístico.
 
 ### Columnas (9)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_inegi-geo-001.md](diccionario_inegi-geo-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -220,7 +220,7 @@ Localidades rurales (puntos) del Marco Geoestadístico.
 
 ### Columnas (10)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_inegi-geo-001.md](diccionario_inegi-geo-001.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
@@ -251,7 +251,7 @@ Accesibilidad a servicios de salud por localidad (tabla final).
 
 ### Columnas (34)
 
-Solo estas columnas: una de más o una que falte es error.
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_accesibilidad_localidades.md](diccionario_accesibilidad_localidades.md).
 
 | Columna | Qué debe cumplir |
 |---|---|
