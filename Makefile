@@ -2,8 +2,8 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv reproducir data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
-        docker-build docker-reproducir docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
+.PHONY: help install venv reproducir entrenar mlflow-ui data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+        docker-build docker-reproducir docker-entrenar docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
 
@@ -12,6 +12,8 @@ help:
 	@echo "  make install       Crea el entorno e instala dependencias"
 	@echo "  make reproducir    Reproduce todo desde cero: baja el caché de SAKBÉ publicado y corre el pipeline"
 	@echo "  make data          Ejecuta el pipeline"
+	@echo "  make entrenar      Entrena y evalúa el modelo de tiempo de traslado, lo registra en MLflow y lo exporta"
+	@echo "  make mlflow-ui     Abre la interfaz de MLflow (requiere instalar mlflow completo, ver README)"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
 	@echo "  make validar       Valida las tablas de data/processed contra sus contratos"
 	@echo "  make reporte       Regenera el reporte de calidad de la última corrida"
@@ -28,6 +30,7 @@ help:
 	@echo "Comandos Docker:"
 	@echo "  make docker-build  Construye la imagen"
 	@echo "  make docker-reproducir Reproduce todo desde cero dentro de Docker"
+	@echo "  make docker-entrenar Entrena el modelo dentro de Docker"
 	@echo "  make docker-app    Levanta Streamlit"
 	@echo "  make docker-data   Ejecuta el pipeline"
 	@echo "  make docker-reprocesar Ejecuta el pipeline regenerando lo procesado"
@@ -57,6 +60,13 @@ reproducir: install
 
 data: install
 	PYTHONPATH=src $(PY) -m health_data.pipeline
+
+entrenar: install
+	PYTHONPATH=src $(PY) -m health_data.modelo.entrenar
+
+# La interfaz no viene en mlflow-skinny: se instala aparte, solo en local (pip install mlflow)
+mlflow-ui:
+	$(VENV)/bin/mlflow ui --backend-store-uri sqlite:///models/mlflow/mlflow.db --port 5000
 
 reprocesar: install
 	PYTHONPATH=src $(PY) -m health_data.pipeline --reprocesar
@@ -112,6 +122,9 @@ docker-build:
 
 docker-reproducir:
 	docker compose run --rm app python -m health_data.reproducir
+
+docker-entrenar:
+	docker compose run --rm app python -m health_data.modelo.entrenar
 
 docker-rutas:
 	docker compose run --rm app python -m health_data.processing.ruteo --sakbe

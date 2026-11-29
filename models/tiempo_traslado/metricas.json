@@ -1,0 +1,118 @@
+{
+  "total": {
+    "linea_base": {
+      "filas": 29921,
+      "error_absoluto_medio_min": 13.882836580074866,
+      "error_relativo_mediano": 0.2596597351054759,
+      "acierto_umbral": 0.9262725176297584,
+      "acierto_cerca_del_umbral": 0.7843931416227893
+    },
+    "gradient_boosting": {
+      "filas": 29921,
+      "error_absoluto_medio_min": 9.413295809382266,
+      "error_relativo_mediano": 0.17880914511557283,
+      "acierto_umbral": 0.9525416931252297,
+      "acierto_cerca_del_umbral": 0.8278655326042932
+    }
+  },
+  "por_nivel": {
+    "primer": {
+      "linea_base": {
+        "filas": 15329,
+        "error_absoluto_medio_min": 11.475793239583314,
+        "error_relativo_mediano": 0.3128879095688836,
+        "acierto_umbral": 0.9250440341835736,
+        "acierto_cerca_del_umbral": 0.7624703087885986
+      },
+      "gradient_boosting": {
+        "filas": 15329,
+        "error_absoluto_medio_min": 7.954363039399922,
+        "error_relativo_mediano": 0.22070477969069804,
+        "acierto_umbral": 0.9468980364015918,
+        "acierto_cerca_del_umbral": 0.791270783847981
+      }
+    },
+    "segundo": {
+      "linea_base": {
+        "filas": 14592,
+        "error_absoluto_medio_min": 16.41145276472365,
+        "error_relativo_mediano": 0.21608853429235386,
+        "acierto_umbral": 0.9275630482456141,
+        "acierto_cerca_del_umbral": 0.8026739291903937
+      },
+      "gradient_boosting": {
+        "filas": 14592,
+        "error_absoluto_medio_min": 10.94591508234412,
+        "error_relativo_mediano": 0.14813913271378404,
+        "acierto_umbral": 0.9584703947368421,
+        "acierto_cerca_del_umbral": 0.8583807873235949
+      }
+    }
+  },
+  "por_tramo": {
+    "< 10 km": {
+      "linea_base": {
+        "filas": 12259,
+        "error_absoluto_medio_min": 4.455507363680414,
+        "error_relativo_mediano": 0.27770950132122424,
+        "acierto_umbral": 0.9973081001713027,
+        "acierto_cerca_del_umbral": 0.9296116504854369
+      },
+      "gradient_boosting": {
+        "filas": 12259,
+        "error_absoluto_medio_min": 3.4655996518858228,
+        "error_relativo_mediano": 0.22347264312945242,
+        "acierto_umbral": 0.997226527449221,
+        "acierto_cerca_del_umbral": 0.9296116504854369
+      }
+    },
+    "10–30 km": {
+      "linea_base": {
+        "filas": 10181,
+        "error_absoluto_medio_min": 12.280699372021177,
+        "error_relativo_mediano": 0.24996922036360658,
+        "acierto_umbral": 0.9132698163245261,
+        "acierto_cerca_del_umbral": 0.7907150879820292
+      },
+      "gradient_boosting": {
+        "filas": 10181,
+        "error_absoluto_medio_min": 8.64267824614606,
+        "error_relativo_mediano": 0.16310008525494468,
+        "acierto_umbral": 0.9350751399666044,
+        "acierto_cerca_del_umbral": 0.7907150879820292
+      }
+    },
+    "30–60 km": {
+      "linea_base": {
+        "filas": 4564,
+        "error_absoluto_medio_min": 25.903351667027245,
+        "error_relativo_mediano": 0.247327228555416,
+        "acierto_umbral": 0.8814636283961438,
+        "acierto_cerca_del_umbral": 0.797328420082911
+      },
+      "gradient_boosting": {
+        "filas": 4564,
+        "error_absoluto_medio_min": 16.76147395487979,
+        "error_relativo_mediano": 0.1413581341010855,
+        "acierto_umbral": 0.9294478527607362,
+        "acierto_cerca_del_umbral": 0.8622754491017964
+      }
+    },
+    "> 60 km": {
+      "linea_base": {
+        "filas": 2917,
+        "error_absoluto_medio_min": 40.286455682619795,
+        "error_relativo_mediano": 0.2450293500741552,
+        "acierto_umbral": 0.7432293452176894,
+        "acierto_cerca_del_umbral": 0.7357176033441709
+      },
+      "gradient_boosting": {
+        "filas": 2917,
+        "error_absoluto_medio_min": 25.60163298799249,
+        "error_relativo_mediano": 0.14637231793848474,
+        "acierto_umbral": 0.8618443606444978,
+        "acierto_cerca_del_umbral": 0.8197863446353925
+      }
+    }
+  }
+}

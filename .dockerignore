@@ -29,3 +29,4 @@ reports/figures/*
 !data/interim/.gitkeep
 !data/processed/.gitkeep
 !reports/figures/.gitkeep
+models/mlflow/

@@ -37,6 +37,11 @@ ARCHIVO_CATALOGO = PROJECT_ROOT / "catalog" / "datasets.csv"
 ARCHIVO_MANIFIESTO = PROCESSED_DATA_DIR / "manifiesto.json"
 ARCHIVO_TABLA_FINAL = PROCESSED_DATA_DIR / "accesibilidad_localidades.parquet"
 
+# Modelo de tiempo de traslado: el exportado (en git) y el registro local de MLflow (fuera de git)
+DIR_MODELOS = PROJECT_ROOT / "models"
+DIR_MODELO_TIEMPO = DIR_MODELOS / "tiempo_traslado"
+DIR_MLFLOW = DIR_MODELOS / "mlflow"
+
 # Estados de una fuente en catalog/datasets.csv; solo se descargan las aprobadas
 ESTADO_PROPUESTA = "propuesta"
 ESTADO_APROBADA = "aprobada"

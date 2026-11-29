@@ -11,6 +11,10 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Modelo de tiempo de traslado por carretera (`src/health_data/modelo/`, `make entrenar`). Es un gradient boosting
+  evaluado con validación cruzada por municipio contra la fórmula calibrada: acierta el lado del umbral en el 95.3 %
+  de las rutas (la fórmula, 92.6 %) con 9.4 min de error medio (13.9). Cada entrenamiento se registra en MLflow, y
+  el ganador se exporta a `models/tiempo_traslado/` con su ficha. No cambia la tabla final.
 - Tabla de entrenamiento del modelo de tiempo de traslado (`data/processed/rutas_entrenamiento.parquet`): las
   29,921 rutas que SAKBÉ midió entre localidades y sus establecimientos candidatos, reconstruidas solo con el caché.
   Tiene su contrato de calidad, su diccionario y su paso en el pipeline, después del ruteo.
