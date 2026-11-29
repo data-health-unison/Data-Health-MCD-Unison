@@ -171,3 +171,6 @@ class Contrato:
     esquema: pa.DataFrameSchema
     reglas: tuple[Regla, ...] = ()
     geografica: bool = False
+    # Diccionario de references/ que explica qué significa cada columna; una prueba verifica que
+    # liste exactamente las columnas del esquema
+    diccionario: str = ""
