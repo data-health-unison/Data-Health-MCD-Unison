@@ -11,6 +11,9 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Tabla de entrenamiento del modelo de tiempo de traslado (`data/processed/rutas_entrenamiento.parquet`): las
+  29,921 rutas que SAKBÉ midió entre localidades y sus establecimientos candidatos, reconstruidas solo con el caché.
+  Tiene su contrato de calidad, su diccionario y su paso en el pipeline, después del ruteo.
 - Ruta corta para reproducir el proyecto desde cero con Docker y sin tokens (README):
   `docker compose run --rm app python -m health_data.reproducir` baja el caché de SAKBÉ publicado, verifica su
   huella, descarga las fuentes públicas y corre el pipeline. También `make reproducir`.

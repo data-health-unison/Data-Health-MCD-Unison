@@ -215,6 +215,23 @@ def paso_procesamiento(
     return paso
 
 
+def paso_rutas_entrenamiento(contexto: Contexto | None = None) -> Paso:
+    """Reconstruye la tabla de entrenamiento del modelo desde el caché de SAKBÉ y la valida.
+
+    Corre siempre después del ruteo, igual que él: el caché puede haber crecido con ``make rutas``.
+    """
+    from health_data.processing import rutas_entrenamiento
+
+    nombre = "rutas de entrenamiento"
+    if not (INTERIM_DATA_DIR / "sakbe_cache.sqlite").exists():
+        return Paso(nombre, ESTADO_OMITIDO, detalle="Falta el caché de SAKBÉ.")
+    log.info("=== Paso: Rutas de entrenamiento del modelo ===")
+    paso = _ejecutar(nombre, rutas_entrenamiento.main)
+    if paso.estado == ESTADO_EJECUTADO:
+        _validar_salidas(paso, rutas_entrenamiento.SALIDAS, contexto or _contexto())
+    return paso
+
+
 def paso_ruteo() -> Paso:
     """Recalcula la tabla final usando solo rutas SAKBÉ en caché (no gasta cuota).
 
@@ -470,6 +487,12 @@ def run_pipeline(
             ruteo.detalle += " Se valida la tabla final que ya existía."
             _validar_salidas(ruteo, (ARCHIVO_TABLA_FINAL,), contexto)
         pasos.append(ruteo)
+
+    # La tabla de entrenamiento sale de los mismos insumos que el ruteo: solo corre si el ruteo corrió bien
+    if pasos[-1].nombre == "ruteo" and pasos[-1].estado == ESTADO_EJECUTADO and pasos[-1].valido:
+        pasos.append(paso_rutas_entrenamiento(contexto))
+    else:
+        pasos.append(Paso("rutas de entrenamiento", ESTADO_OMITIDO, detalle="El ruteo no corrió o su tabla no cumple su contrato."))
 
     segundos = time.monotonic() - reloj
     manifiesto = construir_manifiesto(
