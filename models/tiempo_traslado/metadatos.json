@@ -1,0 +1,44 @@
+{
+  "nombre": "tiempo_traslado",
+  "campeon": "gradient_boosting",
+  "descripcion_campeon": "Gradient boosting (HistGradientBoostingRegressor) sobre el logaritmo del tiempo",
+  "variables": [
+    "distancia_recta_km",
+    "segundo_nivel",
+    "latitud_origen",
+    "longitud_origen",
+    "latitud_destino",
+    "longitud_destino",
+    "delta_latitud",
+    "delta_longitud",
+    "grado_accesibilidad_origen",
+    "transporte_publico_origen",
+    "tiempo_centro_servicios_origen",
+    "distancia_carretera_origen",
+    "tamano_localidad_origen",
+    "grado_accesibilidad_destino",
+    "transporte_publico_destino",
+    "tiempo_centro_servicios_destino",
+    "distancia_carretera_destino",
+    "tamano_localidad_destino"
+  ],
+  "hiperparametros": {
+    "max_iter": 400,
+    "learning_rate": 0.05,
+    "random_state": 0
+  },
+  "umbrales_min": {
+    "primer": 60.0,
+    "segundo": 120.0
+  },
+  "filas": 29921,
+  "huella_datos": "sha256:e8ce01f34e4e38d3a906aebfb8534db90442d5c1e49f92310c1ce38cd6005f1a",
+  "error_absoluto_medio_min": 9.413295809382266,
+  "acierto_umbral": 0.9525416931252297,
+  "version_proyecto": "0.1.0",
+  "commit": "1901ee9467757e97405e6e83f536c9cf2d09bab4",
+  "cambios_sin_commit": true,
+  "entrenado_en": "2026-11-29T14:36:56-07:00",
+  "run_id": "b119f4476c864435927d27e9882b1870",
+  "version_en_registro": 2
+}

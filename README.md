@@ -174,6 +174,29 @@ el resultado y un semáforo por tabla, las cifras clave, cada error y advertenci
 fallas nuevas o resueltas y cifras). El tablero lo muestra en *Metodología y fuentes*. El de cada versión
 publicada queda en `reports/calidad/`.
 
+### Modelo de tiempo de traslado
+
+Predice cuántos minutos se tarda por carretera de una localidad a otro punto de Sonora, sin consultar SAKBÉ. Lo usa
+la simulación "¿y si se abre un centro de salud aquí?". **No reemplaza al ruteo**: la tabla final sigue saliendo de
+las rutas medidas.
+
+```bash
+make entrenar                          # o: docker compose run --rm app python -m health_data.modelo.entrenar
+```
+
+- **Datos:** las 29,921 rutas que SAKBÉ midió (`data/processed/rutas_entrenamiento.parquet`), que deben cumplir su
+  contrato de calidad antes de entrenar.
+- **Evaluación:** validación cruzada agrupada por municipio, contra la fórmula calibrada del ruteo como línea base.
+  Se elige el que más acierta el lado del umbral (60 min al centro de salud y 120 al hospital).
+- **Resultado:** gana el gradient boosting. Acierta el umbral en el 95.3 % de las rutas (la fórmula, 92.6 %), con
+  un error medio de 9.4 min (la fórmula, 13.9). En rutas de más de 60 km, el acierto sube de 74 % a 86 %.
+- **Registro:** cada entrenamiento queda en MLflow (experimento y Registro de Modelos `tiempo_traslado`, en
+  `models/mlflow/`, fuera de git). Para ver la interfaz, se instala aparte el MLflow completo (`pip install mlflow`)
+  y se corre `make mlflow-ui`.
+- **Exportación:** el ganador queda en [models/tiempo_traslado/](models/tiempo_traslado/), en git, con sus métricas
+  y su [ficha](models/tiempo_traslado/FICHA.md): qué hace, cómo se evaluó, sus resultados por nivel y por
+  distancia, y sus limitaciones. El tablero lo carga de ahí, sin MLflow.
+
 ### Descargar una sola fuente
 
 ```powershell
