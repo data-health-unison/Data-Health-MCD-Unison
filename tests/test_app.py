@@ -132,14 +132,17 @@ def test_metodologia_muestra_la_corrida(tablero) -> None:
     manifiesto = {
         "corrida": {"version": "0.2.0", "commit": "abcdef1234", "cambios_sin_commit": [], "inicio": "2026-11-25T10:00:00-07:00"},
         "advertencias": ["El caché de SAKBÉ no tiene un respaldo registrado igual."],
-        "validacion": {"paso": True, "comprobaciones": [{"nombre": "x", "paso": True, "detalle": ""}] * 3, "fallidas": []},
+        "calidad": {
+            "paso": True, "errores": 0, "advertencias": 1, "comprobaciones": 3,
+            "tablas": [{"tabla": "tabla.parquet", "paso": True, "errores": [], "advertencias": [{}], "comprobaciones": [{}] * 3}],
+        },
     }
     (ruta.parent / "manifiesto.json").write_text(json.dumps(manifiesto), encoding="utf-8")
     at = _ejecutar("🔍 Metodología y fuentes")
     assert not at.exception, [e.value for e in at.exception]
     assert any("commit `abcdef1`" in c.value for c in at.caption)
     assert any("respaldo" in w.value for w in at.warning)
-    assert any("3 comprobaciones superadas" in s.value for s in at.success)
+    assert any("1 tablas y 3 comprobaciones" in s.value for s in at.success)
 
 
 def test_sin_datos_muestra_bienvenida(tablero) -> None:

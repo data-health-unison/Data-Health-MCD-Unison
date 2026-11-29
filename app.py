@@ -489,17 +489,33 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
         for aviso in manifiesto.get("advertencias", []):
             st.warning(aviso)
 
-        validacion = manifiesto.get("validacion")
-        if validacion:
-            st.subheader("Validación de calidad")
-            comprobaciones = validacion.get("comprobaciones", 0)
-            # Los manifiestos anteriores a la v0.2.0 guardaban solo el número de comprobaciones
-            total = len(comprobaciones) if isinstance(comprobaciones, list) else comprobaciones
-            if validacion.get("paso"):
-                st.success(f"{total} comprobaciones superadas.")
+        calidad = manifiesto.get("calidad")
+        if calidad:
+            st.subheader("Calidad de los datos")
+            tablas = calidad.get("tablas", [])
+            resumen = (
+                f"{len(tablas)} tablas y {calidad.get('comprobaciones', 0)} comprobaciones: "
+                f"{calidad.get('errores', 0)} errores y {calidad.get('advertencias', 0)} advertencias."
+            )
+            if calidad.get("errores"):
+                st.error(resumen + " Los datos de esta corrida no cumplen su contrato.")
             else:
-                for falla in validacion.get("fallidas", []):
-                    st.warning(f"**{falla['nombre']}:** {falla['detalle']}")
+                st.success(resumen)
+            # Las advertencias y los errores de cada tabla ya están arriba, en las advertencias de la corrida
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        "Tabla": t["tabla"],
+                        "Cumple": "sí" if t["paso"] else "no",
+                        "Errores": len(t["errores"]),
+                        "Advertencias": len(t["advertencias"]),
+                        "Comprobaciones": len(t["comprobaciones"]),
+                    }
+                    for t in tablas
+                ),
+                hide_index=True,
+                use_container_width=True,
+            )
         st.subheader("Manifiesto de ejecución")
         st.json(manifiesto, expanded=False)
 

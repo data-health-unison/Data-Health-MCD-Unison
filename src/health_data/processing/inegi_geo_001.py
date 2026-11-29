@@ -3,14 +3,14 @@
 import geopandas as gpd
 import pandas as pd
 
-from health_data.pipeline import (
+from health_data.calidad import ErrorDeCalidad, guardar_validado, validar
+from health_data.config import (
     PROCESSED_DATA_DIR,
     PROJECT_ROOT,
     RAW_DATA_DIR,
     ensure_directories,
 )
-from health_data.trazabilidad import estado_git, guardar_parquet
-
+from health_data.trazabilidad import estado_git
 
 ARCHIVO_CRUDO = RAW_DATA_DIR / "mg2025_26_sonora.zip"
 ARCHIVO_MUNICIPIOS = PROCESSED_DATA_DIR / "inegi-geo-001_municipios.parquet"
@@ -159,9 +159,14 @@ def main() -> None:
         (amanzanadas, ARCHIVO_AMANZANADAS),
         (puntuales, ARCHIVO_PUNTUALES),
     ]
+    # Las tres capas se validan antes de guardar cualquiera: o se actualizan todas o ninguna
+    for tabla, archivo in salidas:
+        reporte = validar(tabla, archivo)
+        if not reporte.paso:
+            raise ErrorDeCalidad(reporte)
     git = estado_git()
     for tabla, archivo in salidas:
-        guardar_parquet(tabla, archivo, git=git)
+        guardar_validado(tabla, archivo, git=git)
 
     corregidos = sum(
         int(crudo["NOMGEO"].ne(sin_espacios_sobrantes(crudo["NOMGEO"])).sum())

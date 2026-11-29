@@ -48,16 +48,19 @@ docs: cifras actualizadas tras el ruteo final
 
 Todo cambio entra a `main` por pull request; nadie sube commits directo a `main`.
 
-1. Antes de abrirlo, `make test` y `make lint` deben pasar.
+1. Antes de abrirlo, `make test` y `make lint` deben pasar. Si el cambio toca los datos, también `make data` (o
+   `make reprocesar`), que termina con código 1 si alguna tabla no cumple su contrato.
 2. El título sigue el formato de los commits: `feat: candidatos de respaldo cuando SAKBÉ no ubica a un
    establecimiento`.
-3. La descripción dice qué cambia, por qué y cómo se probó. Si el cambio mueve resultados (cifras del README,
+3. Si el cambio agrega, quita o renombra una columna de una tabla de `data/processed`, o cambia sus valores
+   válidos, su contrato en `src/health_data/calidad/contratos.py` se actualiza en el mismo PR.
+4. La descripción dice qué cambia, por qué y cómo se probó. Si el cambio mueve resultados (cifras del README,
    tabla final, figuras), se anotan las cifras antes y después.
-4. El PR agrega su línea en la sección **Sin publicar** de [CHANGELOG.md](CHANGELOG.md), en el apartado que le
+5. El PR agrega su línea en la sección **Sin publicar** de [CHANGELOG.md](CHANGELOG.md), en el apartado que le
    toca (*Agregado*, *Cambiado*, *Corregido* o *Eliminado*). Los cambios que no se notan fuera del código
    (lint, pruebas internas) no necesitan línea.
-5. Lo revisa al menos un integrante que no sea el autor. El autor no aprueba su propio PR.
-6. Se fusiona con *Create a merge commit*, para conservar la historia de la rama.
+6. Lo revisa al menos un integrante que no sea el autor. El autor no aprueba su propio PR.
+7. Se fusiona con *Create a merge commit*, para conservar la historia de la rama.
 
 ## Actualizar una rama con `main`
 

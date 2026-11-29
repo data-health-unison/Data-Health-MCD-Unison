@@ -2,8 +2,8 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv data reprocesar rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
-        docker-build docker-app docker-data docker-reprocesar docker-rutas docker-download docker-respaldo-sakbe \
+.PHONY: help install venv data reprocesar validar rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+        docker-build docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
 
@@ -12,6 +12,7 @@ help:
 	@echo "  make install       Crea el entorno e instala dependencias"
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
+	@echo "  make validar       Valida las tablas de data/processed contra sus contratos"
 	@echo "  make rutas         Consulta SAKBÉ (gasta cuota; reanudable)"
 	@echo "  make download      Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make respaldo-sakbe  Respalda el caché de SAKBÉ en data/respaldos/"
@@ -26,6 +27,7 @@ help:
 	@echo "  make docker-app    Levanta Streamlit"
 	@echo "  make docker-data   Ejecuta el pipeline"
 	@echo "  make docker-reprocesar Ejecuta el pipeline regenerando lo procesado"
+	@echo "  make docker-validar Valida las tablas contra sus contratos"
 	@echo "  make docker-rutas  Consulta SAKBÉ"
 	@echo "  make docker-download Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make docker-respaldo-sakbe  Respalda el caché de SAKBÉ"
@@ -51,6 +53,9 @@ data: install
 
 reprocesar: install
 	PYTHONPATH=src $(PY) -m health_data.pipeline --reprocesar
+
+validar: install
+	PYTHONPATH=src $(PY) -m health_data.validacion
 
 rutas: install
 	PYTHONPATH=src $(PY) -m health_data.processing.ruteo --sakbe
@@ -103,6 +108,9 @@ docker-data:
 
 docker-reprocesar:
 	docker compose run --rm app python -m health_data.pipeline --reprocesar
+
+docker-validar:
+	docker compose run --rm app python -m health_data.validacion
 
 docker-download:
 	docker compose run --rm app python -m health_data.ingestion.descarga $(FUENTE)

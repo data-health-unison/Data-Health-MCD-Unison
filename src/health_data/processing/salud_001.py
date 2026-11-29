@@ -12,7 +12,7 @@ from health_data.config import (
     RAW_DATA_DIR,
     ensure_directories,
 )
-from health_data.trazabilidad import guardar_parquet
+from health_data.calidad import guardar_validado
 
 log = logging.getLogger(__name__)
 
@@ -264,7 +264,8 @@ def main() -> None:
     )
 
     tabla = procesar(crudo, verificadas)
-    guardar_parquet(tabla, ARCHIVO_SALIDA)
+    # Solo se guarda si cumple su contrato (calidad/contratos.py); si no, queda la tabla anterior
+    guardar_validado(tabla, ARCHIVO_SALIDA)
 
     ruta = ARCHIVO_SALIDA.relative_to(PROJECT_ROOT).as_posix()
     print(f"Establecimientos procesados: {len(tabla)}")

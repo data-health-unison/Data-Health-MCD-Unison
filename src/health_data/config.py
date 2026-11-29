@@ -64,6 +64,10 @@ class Umbrales:
     poblacion_min_localidad: int = 100
     sakbe_limite_diario: int = 10_000
     cv_no_fiable: float = 0.25
+    # Calidad de la tabla final (calidad/contratos.py)
+    cobertura_sakbe_minima: float = 0.95
+    cobertura_sakbe_aviso: float = 0.99
+    tiempo_maximo_plausible_min: int = 360
 
 
 @dataclass(frozen=True)

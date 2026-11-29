@@ -11,6 +11,15 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Contratos de calidad con pandera para las 7 tablas de `data/processed` (`src/health_data/calidad/`): columnas,
+  tipos, nulos, claves únicas, rangos y categorías, más reglas entre tablas. Entre ellas: la tabla final tiene
+  todas las localidades de ITER menos las excluidas, con su misma población; cada destino existe en CLUES y es
+  del nivel que le toca; y la población de ITER suma el total estatal. Cada regla es error o advertencia.
+- Cada procesador valida su tabla antes de guardarla y no sobrescribe la anterior si no cumple. El pipeline
+  valida también las salidas reutilizadas, no corre los pasos que dependen de una tabla con errores y termina
+  con código 1 si algo invalida los datos. El manifiesto registra el resultado de la corrida (`ok`,
+  `con_advertencias` o `error`) y los reportes de calidad de cada tabla.
+- `make validar`: revisa las tablas de `data/processed` contra sus contratos sin correr el pipeline.
 - Manifiesto por corrida: versión, commit y cambios sin commit; huella de cada crudo y del caché de SAKBÉ;
   estado de cada paso (ejecutado, reutilizado, omitido o fallido); huella, filas y columnas de cada archivo de
   `data/processed`, y todas las comprobaciones de la validación. Se guarda un historial en
@@ -27,6 +36,14 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Cambiado
 
+- Cobertura de SAKBÉ en la tabla final: error debajo de 95 % y advertencia debajo de 99 % (antes, error debajo de
+  70 %). Los umbrales están en `config/fuentes_health.yaml`.
+- La comprobación "hospital más cerca que el centro de salud" pasó a ser una advertencia real (antes siempre
+  pasaba). Las cifras no cambian: con los contratos, las 9 tablas regeneradas son idénticas.
+- La definición de qué cuenta como primer y segundo nivel vive en `src/health_data/niveles.py` y la comparten el
+  ruteo y los contratos.
+- Si la descarga de una fuente falla (por ejemplo, porque su crudo cambió después de descargarse), esa fuente no
+  se procesa.
 - `pyproject.toml` toma las dependencias de `requirements.txt`; antes declaraba solo `pandas` y `requests`.
 - `make clean-data` ya no borra el caché de SAKBÉ.
 - El manifiesto usa rutas relativas al proyecto (antes, absolutas de la computadora que corría el pipeline).

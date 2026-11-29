@@ -3,14 +3,13 @@
 import geopandas as gpd
 import pandas as pd
 
-from health_data.pipeline import (
+from health_data.calidad import guardar_validado
+from health_data.config import (
     PROCESSED_DATA_DIR,
     PROJECT_ROOT,
     RAW_DATA_DIR,
     ensure_directories,
 )
-from health_data.trazabilidad import guardar_parquet
-
 
 ARCHIVO_CRUDO = RAW_DATA_DIR / "coneval_gacp2020_localidades.zip"
 ARCHIVO_SALIDA = PROCESSED_DATA_DIR / "coneval-acc-001_localidades.parquet"
@@ -152,7 +151,8 @@ def main() -> None:
 
     crudo = leer_crudo()
     tabla = procesar(crudo)
-    guardar_parquet(tabla, ARCHIVO_SALIDA)
+    # Solo se guarda si cumple su contrato (calidad/contratos.py); si no, queda la tabla anterior
+    guardar_validado(tabla, ARCHIVO_SALIDA)
 
     ruta = ARCHIVO_SALIDA.relative_to(PROJECT_ROOT).as_posix()
     corregidos = crudo["NOM_LOC"].ne(sin_espacios_sobrantes(crudo["NOM_LOC"])).sum()

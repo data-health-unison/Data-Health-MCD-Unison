@@ -40,7 +40,8 @@ from health_data.ingestion.sakbe import (
     SakbeSinRuta,
     SakbeTokenError,
 )
-from health_data.trazabilidad import guardar_parquet
+from health_data.calidad import guardar_validado
+from health_data.niveles import es_primer_nivel, es_segundo_nivel
 
 log = logging.getLogger(__name__)
 
@@ -476,15 +477,8 @@ def consolidar_dataset_final(
     salud_validas = salud_validas.dropna(subset=["latitud", "longitud"])
 
     #Separar por nivel de atención
-    primer_nivel = salud_validas[
-        salud_validas["nivel_atencion"].str.contains("PRIMER", na=False)
-        | salud_validas["tipo_establecimiento"].str.contains("CONSULTA EXTERNA", na=False)
-    ].copy()
-
-    segundo_nivel = salud_validas[
-        salud_validas["nivel_atencion"].str.contains("SEGUNDO|TERCER", na=False)
-        | salud_validas["tipo_establecimiento"].str.contains("HOSPITALIZACION", na=False)
-    ].copy()
+    primer_nivel = salud_validas[es_primer_nivel(salud_validas)].copy()
+    segundo_nivel = salud_validas[es_segundo_nivel(salud_validas)].copy()
 
     if primer_nivel.empty:
         primer_nivel = salud_validas.copy()
@@ -582,7 +576,8 @@ def consolidar_dataset_final(
     if "poblacion_con_discapacidad" in df_final.columns:
         df_final["poblacion_discapacidad"] = df_final["poblacion_con_discapacidad"]
 
-    guardar_parquet(df_final, ARCHIVO_TABLA_FINAL)
+    # Solo se guarda si cumple su contrato (calidad/contratos.py); si no, queda la tabla anterior
+    guardar_validado(df_final, ARCHIVO_TABLA_FINAL)
     #Localidades a las que aún les falta consultar SAKBÉ en algún nivel
     df_final.attrs["localidades_pendientes"] = int(pendientes)
     log.info(
