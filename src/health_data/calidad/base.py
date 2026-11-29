@@ -137,6 +137,25 @@ class Contexto:
 # Una regla recibe la tabla y el contexto, y devuelve su comprobación (con su severidad)
 Regla = Callable[["pa.typing.DataFrame", Contexto], Comprobacion]
 
+# Severidad que se declara para documentar una regla cuya severidad depende del resultado
+SEVERIDAD_SEGUN_RESULTADO = "error o advertencia"
+
+
+def regla(nombre: str, severidad: str) -> Callable[[Callable], Callable]:
+    """Declara el nombre, la severidad y la explicación de una regla, para el reporte y la documentación.
+
+    La explicación es la primera línea del docstring de la función. El ``nombre`` es el mismo que el de la
+    Comprobacion que devuelve la regla; una prueba lo verifica.
+    """
+
+    def decorar(funcion: Callable) -> Callable:
+        funcion.nombre_regla = nombre
+        funcion.severidad_regla = severidad
+        funcion.explicacion = (funcion.__doc__ or nombre).strip().splitlines()[0]
+        return funcion
+
+    return decorar
+
 
 @dataclass(frozen=True)
 class Contrato:

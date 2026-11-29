@@ -39,6 +39,7 @@ __all__ = [
     "ErrorDeCalidad",
     "ReporteValidacion",
     "contrato_de",
+    "explicar",
     "guardar_validado",
     "validar",
     "validar_archivo",
@@ -52,6 +53,23 @@ def contrato_de(archivo: str | Path) -> Contrato | None:
     from health_data.calidad.contratos import CONTRATOS
 
     return CONTRATOS.get(Path(archivo).name)
+
+
+def explicar(archivo: str | Path, nombre: str) -> str:
+    """Qué revisa la comprobación ``nombre`` del contrato de ``archivo``, en una línea."""
+    contrato = contrato_de(archivo)
+    if contrato is None:
+        return ""
+    if nombre == "columnas":
+        return "Están todas las columnas del contrato y ninguna de más."
+    if nombre in ("filas", "archivo", "lectura", "contrato"):
+        return "La tabla existe, se puede leer y tiene filas."
+    if nombre in contrato.esquema.columns:
+        return f"Columna `{nombre}`: {_describir_columna(contrato.esquema.columns[nombre])}."
+    for r in contrato.reglas:
+        if getattr(r, "nombre_regla", None) == nombre:
+            return r.explicacion
+    return nombre  # Reglas de tabla completa del esquema: su nombre ya es la explicación
 
 
 def _describir_columna(columna: pa.Column) -> str:
