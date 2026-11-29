@@ -700,6 +700,88 @@ ESQUEMA_RUTAS = pa.DataFrameSchema(
 
 
 # --------------------------------------------------------------------------
+# Ranking de ubicaciones de la simulación "¿y si se abre un centro aquí?"
+# --------------------------------------------------------------------------
+
+ARCHIVO_SIMULACION = "simulacion_ubicaciones.parquet"
+GRUPOS_BENEFICIADOS = [
+    "poblacion_60_y_mas_beneficiada",
+    "poblacion_con_discapacidad_beneficiada",
+    "poblacion_sin_afiliacion_beneficiada",
+    "poblacion_lengua_indigena_beneficiada",
+    "poblacion_sin_auto_estimada_beneficiada",
+]
+
+
+@regla("ubicaciones_en_la_tabla_final", SEVERIDAD_ERROR)
+def simulacion_ubicaciones_en_final(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
+    """Cada ubicación candidata es una localidad de la tabla final, con su misma población."""
+    nombre = "ubicaciones_en_la_tabla_final"
+    final = _leer_si_existe(contexto, ARCHIVO_FINAL, ["locality_id", "population"])
+    if final is None:
+        return _sin_dependencia(nombre, ARCHIVO_FINAL)
+    poblacion = tabla["cvegeo"].map(final.set_index("locality_id")["population"])
+    malas = int((poblacion.isna() | (poblacion != tabla["poblacion"])).sum())
+    return Comprobacion(
+        nombre,
+        malas == 0,
+        "Todas las ubicaciones son localidades de la tabla final, con su población."
+        if malas == 0
+        else f"{malas:,} ubicaciones que no están en la tabla final o con otra población.",
+        valor=malas,
+    )
+
+
+@regla("beneficio_posible", SEVERIDAD_ERROR)
+def simulacion_beneficio_posible(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
+    """Ninguna ubicación beneficia a más personas de las que hoy tienen acceso comprometido."""
+    nombre = "beneficio_posible"
+    final = _leer_si_existe(contexto, ARCHIVO_FINAL, ["population", "primary_time_min", "secondary_time_min"])
+    if final is None:
+        return _sin_dependencia(nombre, ARCHIVO_FINAL)
+    u = contexto.umbrales
+    comprometidas = (final["primary_time_min"] > u.tiempo_critico_min) | (final["secondary_time_min"] > u.tiempo_critico_segundo_nivel_min)
+    total = int(final.loc[comprometidas, "population"].sum())
+    excesos = int((tabla["personas_beneficiadas"] > total).sum())
+    return Comprobacion(
+        nombre,
+        excesos == 0,
+        f"Ninguna pasa de las {total:,} personas con acceso comprometido." if excesos == 0 else f"{excesos:,} ubicaciones pasan de las {total:,} personas con acceso comprometido.",
+        valor=excesos,
+    )
+
+
+ESQUEMA_SIMULACION = pa.DataFrameSchema(
+    {
+        "nivel": columna(TEXTO, uno_de(["primer", "segundo"])),
+        "cvegeo": columna(TEXTO, clave_localidad()),
+        "localidad": columna(TEXTO, no_vacio()),
+        "municipio": columna(TEXTO, no_vacio()),
+        "poblacion": columna("int64", positivo()),
+        "latitud": columna("float64", latitud_sonora()),
+        "longitud": columna("float64", longitud_sonora()),
+        "personas_beneficiadas": columna("int64", positivo()),
+        "localidades_beneficiadas": columna("int64", positivo()),
+        **{g: columna("int64", no_negativo()) for g in GRUPOS_BENEFICIADOS},
+        "rango": columna("int64", positivo()),
+    },
+    checks=[
+        Check(lambda t: ~t.duplicated(["nivel", "cvegeo"], keep=False), error="una sola fila por nivel y localidad"),
+        Check(
+            lambda t: t.groupby("nivel")["rango"].transform(lambda r: sorted(r) == list(range(1, len(r) + 1))),
+            error="el rango va de 1 en 1 dentro de cada nivel",
+        ),
+        Check(
+            lambda t: t.sort_values(["nivel", "rango"]).groupby("nivel")["personas_beneficiadas"].transform(lambda p: p.is_monotonic_decreasing).reindex(t.index),
+            error="a mejor rango, más personas beneficiadas",
+        ),
+        *[no_mayor(g, "personas_beneficiadas") for g in GRUPOS_BENEFICIADOS],
+    ],
+    strict=True,
+)
+
+
+# --------------------------------------------------------------------------
 # Registro: un contrato por archivo de data/processed
 # --------------------------------------------------------------------------
 
@@ -772,6 +854,13 @@ CONTRATOS: dict[str, Contrato] = {
             ESQUEMA_RUTAS,
             reglas=(rutas_origenes_en_iter, rutas_destinos_del_nivel, rutas_velocidad_plausible, rutas_carretera_no_mas_corta),
             diccionario="diccionario_rutas_entrenamiento.md",
+        ),
+        Contrato(
+            ARCHIVO_SIMULACION,
+            "Ranking de ubicaciones para abrir un centro de salud o un hospital (simulación con el modelo de tiempo de traslado)",
+            ESQUEMA_SIMULACION,
+            reglas=(simulacion_ubicaciones_en_final, simulacion_beneficio_posible),
+            diccionario="diccionario_simulacion_ubicaciones.md",
         ),
     ]
 }

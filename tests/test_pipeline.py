@@ -53,6 +53,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(
         pipeline, "paso_rutas_entrenamiento", lambda *_: pipeline.Paso("rutas de entrenamiento", pipeline.ESTADO_OMITIDO)
     )
+    monkeypatch.setattr(pipeline, "paso_simulacion", lambda *_: pipeline.Paso("ranking de ubicaciones", pipeline.ESTADO_OMITIDO))
     sinteticos.proyecto(tmp_path)
     return tmp_path
 
@@ -309,9 +310,10 @@ def test_procesamientos_declaran_crudo_y_salidas() -> None:
         for salida in modulo.SALIDAS:
             assert contrato_de(salida) is not None, f"{salida.name} no tiene contrato"
     assert contrato_de(pipeline.ARCHIVO_TABLA_FINAL) is not None
+    from health_data import simulacion
     from health_data.processing import rutas_entrenamiento
 
-    assert all(contrato_de(s) is not None for s in rutas_entrenamiento.SALIDAS)
+    assert all(contrato_de(s) is not None for s in (*rutas_entrenamiento.SALIDAS, *simulacion.SALIDAS))
 
 
 def test_rutas_de_entrenamiento_solo_si_el_ruteo_corrio(entorno, monkeypatch) -> None:

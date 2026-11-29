@@ -343,3 +343,47 @@ Solo estas columnas: una de más o una que falte es error. Qué significa cada u
 | `destinos_del_nivel` | error | Cada destino existe en CLUES y cuenta como establecimiento de su nivel (según niveles.py). |
 | `velocidad_plausible` | advertencia | La velocidad implícita de cada ruta (distancia entre tiempo) está entre 15 y 110 km/h. |
 | `carretera_no_mas_corta_que_recta` | advertencia | La distancia por carretera no es mucho menor que la distancia en línea recta (más de 10 % y 1 km). |
+
+## `simulacion_ubicaciones.parquet`
+
+Ranking de ubicaciones para abrir un centro de salud o un hospital (simulación con el modelo de tiempo de traslado).
+
+### Columnas (15)
+
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_simulacion_ubicaciones.md](diccionario_simulacion_ubicaciones.md).
+
+| Columna | Qué debe cumplir |
+|---|---|
+| `nivel` | string[python], sin nulos, uno de: primer \| segundo |
+| `cvegeo` | string[python], sin nulos, clave de localidad de Sonora (26 y 7 dígitos) |
+| `localidad` | string[python], sin nulos, no vacío |
+| `municipio` | string[python], sin nulos, no vacío |
+| `poblacion` | int64, sin nulos, > 0 |
+| `latitud` | float64, sin nulos, latitud de Sonora (25.5 a 33.0) |
+| `longitud` | float64, sin nulos, longitud de Sonora (−116.0 a −108.0) |
+| `personas_beneficiadas` | int64, sin nulos, > 0 |
+| `localidades_beneficiadas` | int64, sin nulos, > 0 |
+| `poblacion_60_y_mas_beneficiada` | int64, sin nulos, ≥ 0 |
+| `poblacion_con_discapacidad_beneficiada` | int64, sin nulos, ≥ 0 |
+| `poblacion_sin_afiliacion_beneficiada` | int64, sin nulos, ≥ 0 |
+| `poblacion_lengua_indigena_beneficiada` | int64, sin nulos, ≥ 0 |
+| `poblacion_sin_auto_estimada_beneficiada` | int64, sin nulos, ≥ 0 |
+| `rango` | int64, sin nulos, > 0 |
+
+### Reglas entre columnas
+
+- una sola fila por nivel y localidad
+- el rango va de 1 en 1 dentro de cada nivel
+- a mejor rango, más personas beneficiadas
+- poblacion_60_y_mas_beneficiada ≤ personas_beneficiadas
+- poblacion_con_discapacidad_beneficiada ≤ personas_beneficiadas
+- poblacion_sin_afiliacion_beneficiada ≤ personas_beneficiadas
+- poblacion_lengua_indigena_beneficiada ≤ personas_beneficiadas
+- poblacion_sin_auto_estimada_beneficiada ≤ personas_beneficiadas
+
+### Reglas propias
+
+| Regla | Severidad | Qué revisa |
+|---|---|---|
+| `ubicaciones_en_la_tabla_final` | error | Cada ubicación candidata es una localidad de la tabla final, con su misma población. |
+| `beneficio_posible` | error | Ninguna ubicación beneficia a más personas de las que hoy tienen acceso comprometido. |

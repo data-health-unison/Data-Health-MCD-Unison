@@ -197,6 +197,23 @@ make entrenar                          # o: docker compose run --rm app python -
   y su [ficha](models/tiempo_traslado/FICHA.md): qué hace, cómo se evaluó, sus resultados por nivel y por
   distancia, y sus limitaciones. El tablero lo carga de ahí, sin MLflow.
 
+### Simulación: ¿y si se abre un centro de salud aquí?
+
+En el tablero, la vista **🏥 Simulación** responde qué pasaría si se abriera un hospital o un centro de salud en una
+localidad existente. Con el modelo de tiempo de traslado se estima cuánto tardaría cada localidad cercana (hasta
+150 km en línea recta) en llegar al sitio nuevo; cada una se queda con el menor entre su tiempo actual y el estimado,
+y se recalcula el acceso comprometido.
+
+- Muestra cuántas personas y localidades dejarían de tener acceso comprometido, cuántas de grupos vulnerables, un
+  mapa del efecto y la lista de localidades beneficiadas, siempre con el margen de error del modelo.
+- **Ranking de las 10 mejores ubicaciones** por nivel, entre las localidades de 100 habitantes o más. Lo calcula
+  `make data` en `data/processed/simulacion_ubicaciones.parquet`, con su contrato de calidad y su
+  [diccionario](references/diccionario_simulacion_ubicaciones.md).
+- **Hallazgo:** un hospital en **Ónavas** sacaría del acceso comprometido a **7,509 personas en 92 localidades**, el
+  35 % de las 21,560 de Sonora. Para un centro de salud, la mejor ubicación beneficia a 326. El problema de acceso
+  en Sonora es el hospital.
+- Una ubicación a la vez: los beneficios de dos no se suman. No considera costo, demanda ni capacidad.
+
 ### Descargar una sola fuente
 
 ```powershell

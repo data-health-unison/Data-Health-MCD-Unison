@@ -14,6 +14,11 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Logotipos oficiales de INEGI y de la API de Ruteo en el tablero (`assets/`, con su origen en `assets/LOGOS.md`) y
   `references/condiciones_sakbe.md` con las condiciones de uso y las aclaraciones del INEGI, qué significan para el
   proyecto y el texto de crédito, como piden esas condiciones.
+- Simulación "¿y si se abre un centro de salud aquí?" (`src/health_data/simulacion.py` y la vista 🏥 Simulación del
+  tablero). Con el modelo de tiempo de traslado estima quién dejaría de tener acceso comprometido si se abriera un
+  centro de salud o un hospital en una localidad, e incluye el ranking de las 10 mejores ubicaciones por nivel
+  (`data/processed/simulacion_ubicaciones.parquet`, con contrato y diccionario). La mejor para un hospital, Ónavas,
+  beneficia a 7,509 personas. No cambia la tabla final.
 - Modelo de tiempo de traslado por carretera (`src/health_data/modelo/`, `make entrenar`). Es un gradient boosting
   evaluado con validación cruzada por municipio contra la fórmula calibrada: acierta el lado del umbral en el 95.3 %
   de las rutas (la fórmula, 92.6 %) con 9.4 min de error medio (13.9). Cada entrenamiento se registra en MLflow, y

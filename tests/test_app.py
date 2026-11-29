@@ -18,6 +18,7 @@ PAGINAS = [
     "📍 Localidades prioritarias",
     "👥 Grupos vulnerables",
     "📋 Tabla de localidades",
+    "🏥 Simulación",
     "🔍 Metodología y fuentes",
 ]
 
@@ -175,3 +176,35 @@ def test_logos_sakbe_si_existen(tmp_path, monkeypatch) -> None:
     (tmp_path / "assets" / "logo_api_ruteo.png").write_bytes(b"png")
     (tmp_path / "assets" / "logo_inegi.svg").write_text("<svg/>")
     assert [p.name for p in tablero_app.logos_sakbe()] == ["logo_inegi.svg", "logo_api_ruteo.png"]
+
+
+class ModeloFalso:
+    """Predice 10 min a cualquier sitio: así el efecto de la simulación se puede calcular a mano."""
+
+    error_tipico_min = 9.4
+
+    def predecir(self, pares):
+        return np.full(len(pares), 10.0)
+
+
+def test_simulacion_sin_modelo_lo_explica(tablero) -> None:
+    tablero(_tabla())
+    at = _ejecutar("🏥 Simulación")
+    assert not at.exception, [e.value for e in at.exception]
+    assert any("make entrenar" in i.value for i in at.info)
+
+
+def test_simulacion_con_modelo(tablero, monkeypatch) -> None:
+    """Un centro de salud en Ciudad deja a Rancho (70 min hoy, a 45 km) sin acceso comprometido."""
+    from health_data.modelo import predecir
+
+    monkeypatch.setattr(predecir.ModeloTiempo, "cargar", classmethod(lambda cls, **_: ModeloFalso()))
+    st.cache_resource.clear()
+    tablero(_tabla())
+    at = _ejecutar("🏥 Simulación")
+    assert not at.exception, [e.value for e in at.exception]
+    at.main.radio[0].set_value("Centro de salud (1er nivel)").run()  # El de la vista, no los de la barra lateral
+    assert not at.exception, [e.value for e in at.exception]
+    metricas = {m.label: m.value for m in at.metric}
+    assert metricas["Personas que dejarían de tener acceso comprometido"] == "50"
+    assert any("± 9 min" in c.value for c in at.caption)
