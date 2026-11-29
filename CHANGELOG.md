@@ -11,6 +11,9 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Despliegue del tablero en Streamlit Community Cloud. `make paquete-tablero` empaca los datos que lee el tablero
+  (2 MB) para adjuntarlos al Release; en la nube, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de
+  la versión, verifica su huella y lo extrae sin rutas peligrosas. Se registra en `catalog/paquetes_tablero.csv`.
 - Simulación "¿y si se abre un centro de salud aquí?" (`src/health_data/simulacion.py` y la vista 🏥 Simulación del
   tablero). Con el modelo de tiempo de traslado estima quién dejaría de tener acceso comprometido si se abriera un
   centro de salud o un hospital en una localidad, e incluye el ranking de las 10 mejores ubicaciones por nivel
@@ -23,6 +26,11 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Tabla de entrenamiento del modelo de tiempo de traslado (`data/processed/rutas_entrenamiento.parquet`): las
   29,921 rutas que SAKBÉ midió entre localidades y sus establecimientos candidatos, reconstruidas solo con el caché.
   Tiene su contrato de calidad, su diccionario y su paso en el pipeline, después del ruteo.
+
+### Corregido
+
+- `app.py` agrega `src/` a la ruta de importación: sin `PYTHONPATH` (como en Streamlit Cloud), `import health_data`
+  fallaba al arrancar.
 
 ## [0.2.0] - 2026-11-29
 

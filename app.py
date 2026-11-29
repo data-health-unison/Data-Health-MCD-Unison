@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -15,8 +16,10 @@ import pandas as pd
 import streamlit as st
 
 _RAIZ = Path(__file__).resolve().parent
-if str(_RAIZ) not in sys.path:
-    sys.path.insert(0, str(_RAIZ))
+# src/ va en la ruta de importación aunque no se defina PYTHONPATH (por ejemplo, en Streamlit Community Cloud)
+for _ruta in (_RAIZ / "src", _RAIZ):
+    if str(_ruta) not in sys.path:
+        sys.path.insert(0, str(_ruta))
 
 from health_data import __version__, analisis, config, simulacion  # noqa: E402
 from health_data.processing import cartografia  # noqa: E402
@@ -119,6 +122,19 @@ st.set_page_config(
 
 
 @st.cache_data(show_spinner=False)
+def preparar_datos_publicados() -> None:
+    """En la nube no está data/processed: con HEALTH_DATA_DATOS_PUBLICADOS=1 se baja el paquete de la versión."""
+    from health_data import paquete_tablero
+
+    if config.ARCHIVO_TABLA_FINAL.exists() or os.environ.get(paquete_tablero.VARIABLE_ACTIVACION) != "1":
+        return
+    with st.spinner("Descargando los datos publicados de la versión (unos segundos, solo la primera vez)..."):
+        try:
+            paquete_tablero.asegurar_datos()
+        except paquete_tablero.ErrorDePaquete as exc:
+            st.error(f"No se pudieron preparar los datos publicados: {exc}")
+
+
 def cargar_datos_procesados() -> pd.DataFrame:
     """Carga la tabla final consolidada si existe, o el intermedio disponible."""
     # 1. Tabla final completa de ruteo
@@ -679,6 +695,7 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
 
 def main() -> None:
     cfg = config.cargar_configuracion()
+    preparar_datos_publicados()
     tabla = cargar_datos_procesados()
     geojson = cargar_geojson_sonora()
     manifiesto = cargar_manifiesto()

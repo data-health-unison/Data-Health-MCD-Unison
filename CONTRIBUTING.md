@@ -133,8 +133,13 @@ En cada hito (entregas del curso, presentaciones) y siempre que cambien las cifr
    - Su reporte de calidad también va a git, como constancia legible de la versión:
      `cp data/processed/reportes/ultimo.md reports/calidad/vX.Y.Z.md`. Desde entonces, el reporte de cada corrida
      se compara contra esta versión.
-   - Si el caché de SAKBÉ cambió desde el último respaldo (el manifiesto lo avisa), `make respaldo-sakbe` y
-     subir el archivo a la carpeta compartida.
+   - Si el caché de SAKBÉ cambió desde el último respaldo (el manifiesto lo avisa), `make respaldo-sakbe`; el
+     archivo se adjunta al Release y su URL va en la columna `url` de `catalog/respaldos.csv`.
+   - `make paquete-tablero` empaca los datos que lee el tablero desplegado. El archivo
+     (`data/paquetes/tablero_vX.Y.Z.tar.gz`) se adjunta al Release, y su URL
+     (`https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/download/vX.Y.Z/tablero_vX.Y.Z.tar.gz`)
+     va en la columna `url` de `catalog/paquetes_tablero.csv`. Al fusionarse, el tablero en línea se redespliega y
+     baja el paquete de la versión nueva.
 2. Se abre el PR, se revisa y se fusiona como cualquier otro.
 3. En `main` ya actualizado se crea el tag y se sube:
 
