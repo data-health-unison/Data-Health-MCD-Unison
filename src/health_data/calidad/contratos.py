@@ -608,18 +608,21 @@ CONTRATOS: dict[str, Contrato] = {
             "Localidades de Sonora del ITER 2020 (INEGI-POP-001)",
             ESQUEMA_ITER,
             reglas=(iter_cuadra_con_total_estatal, iter_nulos_solo_sin_dato, filas_esperadas(7_300, "ITER 2020")),
+            diccionario="diccionario_inegi-pop-001.md",
         ),
         Contrato(
             ARCHIVO_CLUES,
             "Establecimientos de salud fijos y en operación (SALUD-001)",
             ESQUEMA_CLUES,
             reglas=(clues_hay_ambos_niveles, clues_coordenadas_invalidas),
+            diccionario="diccionario_salud-001.md",
         ),
         Contrato(
             ARCHIVO_CONEVAL,
             "Grado de accesibilidad a carretera pavimentada 2020 (CONEVAL-ACC-001)",
             ESQUEMA_CONEVAL,
             reglas=(filas_esperadas(7_300, "CONEVAL 2020"),),
+            diccionario="diccionario_coneval-acc-001.md",
         ),
         Contrato(
             "inegi-geo-001_municipios.parquet",
@@ -627,6 +630,7 @@ CONTRATOS: dict[str, Contrato] = {
             ESQUEMA_MUNICIPIOS,
             reglas=(filas_esperadas(72, "los 72 municipios de Sonora", SEVERIDAD_ERROR), geometrias("Polygon", "MultiPolygon"), geometrias_validas),
             geografica=True,
+            diccionario="diccionario_inegi-geo-001.md",
         ),
         Contrato(
             "inegi-geo-001_localidades_amanzanadas.parquet",
@@ -634,6 +638,7 @@ CONTRATOS: dict[str, Contrato] = {
             ESQUEMA_AMANZANADAS,
             reglas=(geometrias("Polygon", "MultiPolygon"), geometrias_validas),
             geografica=True,
+            diccionario="diccionario_inegi-geo-001.md",
         ),
         Contrato(
             "inegi-geo-001_localidades_puntuales.parquet",
@@ -641,6 +646,7 @@ CONTRATOS: dict[str, Contrato] = {
             ESQUEMA_PUNTUALES,
             reglas=(geometrias("Point"),),
             geografica=True,
+            diccionario="diccionario_inegi-geo-001.md",
         ),
         Contrato(
             ARCHIVO_FINAL,
@@ -655,6 +661,7 @@ CONTRATOS: dict[str, Contrato] = {
                 final_hospital_mas_cerca,
                 final_sin_estimadas,
             ),
+            diccionario="diccionario_accesibilidad_localidades.md",
         ),
     ]
 }

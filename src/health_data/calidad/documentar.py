@@ -60,7 +60,8 @@ def generar_documento(umbrales: Umbrales | None = None) -> str:
             "",
             f"### Columnas ({len(esquema.columns)})",
             "",
-            "Solo estas columnas: una de más o una que falte es error.",
+            "Solo estas columnas: una de más o una que falte es error."
+            + (f" Qué significa cada una: [{contrato.diccionario}]({contrato.diccionario})." if contrato.diccionario else ""),
             "",
             "| Columna | Qué debe cumplir |",
             "|---|---|",

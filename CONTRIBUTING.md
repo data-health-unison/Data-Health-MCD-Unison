@@ -54,8 +54,10 @@ Todo cambio entra a `main` por pull request; nadie sube commits directo a `main`
 2. El título sigue el formato de los commits: `feat: candidatos de respaldo cuando SAKBÉ no ubica a un
    establecimiento`.
 3. Si el cambio agrega, quita o renombra una columna de una tabla de `data/processed`, o cambia sus valores
-   válidos, su contrato en `src/health_data/calidad/contratos.py` se actualiza en el mismo PR, y se regenera
-   `references/reglas_de_calidad.md` con `make docs-calidad` (una prueba falla si no está al día). Si el cambio
+   válidos, en el mismo PR se actualizan su contrato en `src/health_data/calidad/contratos.py` y su
+   diccionario en `references/` (qué significa la columna y de dónde viene), y se regenera
+   `references/reglas_de_calidad.md` con `make docs-calidad`. Las pruebas fallan si el diccionario no lista
+   exactamente las columnas del contrato o si el documento de reglas no está al día. Si el cambio
    toca datos, conviene pegar en la descripción la sección "Qué cambió" de `data/processed/reportes/ultimo.md`.
 4. La descripción dice qué cambia, por qué y cómo se probó. Si el cambio mueve resultados (cifras del README,
    tabla final, figuras), se anotan las cifras antes y después.
