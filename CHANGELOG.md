@@ -11,6 +11,10 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Monitoreo del modelo de tiempo de traslado (`src/health_data/modelo/monitoreo.py`, `make monitorear` y paso del
+  pipeline). Compara contra la referencia que se guarda al entrenar: la deriva de cada variable (PSI) y el desempeño
+  con las rutas medidas después de entrenar. Sus avisos llegan al manifiesto y al reporte de calidad, con la
+  recomendación de reentrenar cuando hace falta. La ficha del modelo incluye la política de reentrenamiento.
 - Despliegue del tablero en Streamlit Community Cloud. `make paquete-tablero` empaca los datos que lee el tablero
   (2 MB) para adjuntarlos al Release; en la nube, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de
   la versión, verifica su huella y lo extrae sin rutas peligrosas. Se registra en `catalog/paquetes_tablero.csv`.

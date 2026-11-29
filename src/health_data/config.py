@@ -73,6 +73,12 @@ class Umbrales:
     cobertura_sakbe_minima: float = 0.95
     cobertura_sakbe_aviso: float = 0.99
     tiempo_maximo_plausible_min: int = 360
+    # Monitoreo del modelo de tiempo de traslado (modelo/monitoreo.py)
+    monitoreo_psi_aviso: float = 0.1
+    monitoreo_psi_reentrenar: float = 0.2
+    monitoreo_caida_acierto: float = 0.02
+    monitoreo_aumento_error: float = 0.20
+    monitoreo_rutas_nuevas_minimas: int = 200
 
 
 @dataclass(frozen=True)

@@ -2,7 +2,7 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv reproducir entrenar mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+.PHONY: help install venv reproducir entrenar monitorear mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
         docker-build docker-reproducir docker-entrenar docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
@@ -13,6 +13,7 @@ help:
 	@echo "  make reproducir    Reproduce todo desde cero: baja el caché de SAKBÉ publicado y corre el pipeline"
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make entrenar      Entrena y evalúa el modelo de tiempo de traslado, lo registra en MLflow y lo exporta"
+	@echo "  make monitorear    Revisa si el modelo sigue vigente: deriva de sus datos y desempeño con rutas nuevas"
 	@echo "  make mlflow-ui     Abre la interfaz de MLflow (requiere instalar mlflow completo, ver README)"
 	@echo "  make paquete-tablero Empaca los datos que lee el tablero, para adjuntarlos al Release"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
@@ -64,6 +65,9 @@ data: install
 
 entrenar: install
 	PYTHONPATH=src $(PY) -m health_data.modelo.entrenar
+
+monitorear: install
+	PYTHONPATH=src $(PY) -m health_data.modelo.monitoreo
 
 paquete-tablero: install
 	PYTHONPATH=src $(PY) -m health_data.paquete_tablero crear

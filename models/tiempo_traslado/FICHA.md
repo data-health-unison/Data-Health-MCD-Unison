@@ -79,12 +79,25 @@ Solo las que también se conocen para un sitio hipotético:
   un sitio muy apartado de la red, la predicción es menos confiable.
 - **Red carretera de 2026** (consultas del 16 al 18 de octubre). Si la red cambia, hay que volver a rutear y entrenar.
 
+## Monitoreo y reentrenamiento
+
+Al entrenar se guarda `referencia.json`: la distribución de cada variable, hasta cuándo son las rutas y el
+desempeño de esta tabla. En cada `make data` (o con `make monitorear`) se compara contra ella:
+
+- **Deriva de los datos:** PSI de cada variable. 0.1 o más es advertencia; 0.2 o más, conviene reentrenar.
+- **Desempeño con rutas nuevas:** solo con las rutas medidas después de entrenar. Si el acierto del umbral baja
+  2 puntos o más, o el error medio sube 20 % o más, conviene reentrenar.
+
+**Cuándo reentrenar (`make entrenar`):** cuando el monitor lo recomiende; cada vez que se vuelva a rutear; y,
+como rutina, después de la actualización anual de la Red Nacional de Caminos (INEGI la publica el 15 de
+diciembre).
+
 ## Versión
 
-- Proyecto 0.1.0 · commit `1901ee9` (con cambios sin commit)
-- MLflow: experimento `tiempo_traslado`, modelo `tiempo_traslado` versión 2, alias `campeon`
+- Proyecto 0.2.0 · commit `e078a9b` (con cambios sin commit)
+- MLflow: experimento `tiempo_traslado`, modelo `tiempo_traslado` versión 3, alias `campeon`
 - Hiperparámetros: max_iter=400, learning_rate=0.05, random_state=0
-- Entrenado el 2026-11-29 14:36
+- Entrenado el 2026-11-29 16:06
 
 Créditos: las rutas de entrenamiento provienen de la API de Ruteo (SAKBÉ v3.1) del Instituto Nacional de
 Estadística y Geografía (INEGI).

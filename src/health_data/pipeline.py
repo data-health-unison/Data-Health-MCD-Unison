@@ -232,6 +232,23 @@ def paso_rutas_entrenamiento(contexto: Contexto | None = None) -> Paso:
     return paso
 
 
+def paso_monitoreo() -> tuple[Paso, dict[str, Any] | None]:
+    """Monitorea el modelo exportado contra su referencia: deriva de los datos y desempeño con rutas nuevas."""
+    from health_data.config import DIR_MODELO_TIEMPO
+    from health_data.modelo import monitoreo
+
+    nombre = "monitoreo del modelo"
+    if not (DIR_MODELO_TIEMPO / monitoreo.ARCHIVO_REFERENCIA).exists():
+        return Paso(nombre, ESTADO_OMITIDO, detalle="Falta el modelo exportado con su referencia; `make entrenar` la genera."), None
+    log.info("=== Paso: Monitoreo del modelo ===")
+    paso = _ejecutar(nombre, monitoreo.main)
+    if paso.estado != ESTADO_EJECUTADO:
+        return paso, None
+    resultado = json.loads((monitoreo.DIR_MONITOREO / "ultimo.json").read_text(encoding="utf-8"))
+    paso.detalle = f"Estado: {resultado['estado']}."
+    return paso, resultado
+
+
 def paso_simulacion(contexto: Contexto | None = None) -> Paso:
     """Ranking de ubicaciones de la simulación, con el modelo exportado y la tabla final ya validada."""
     from health_data import simulacion
@@ -302,7 +319,7 @@ def _cache_sakbe() -> dict[str, Any] | None:
 
 def _salidas(commit: str | None) -> list[dict[str, Any]]:
     """Archivos de data/processed (sin manifiestos ni reportes), con el commit que generó cada uno."""
-    propios = (ARCHIVO_MANIFIESTO.parent / "manifiestos", ARCHIVO_MANIFIESTO.parent / "reportes")
+    propios = tuple(ARCHIVO_MANIFIESTO.parent / c for c in ("manifiestos", "reportes", "monitoreo"))
     archivos = sorted(
         p for p in PROCESSED_DATA_DIR.rglob("*")
         if p.is_file()
@@ -370,6 +387,10 @@ def _advertencias(manifiesto: dict[str, Any]) -> list[str]:
                 f"{salida['ruta']} se generó con el commit {salida['sello']['commit'][:7]}, no con el actual; "
                 "si su código cambió, `make reprocesar` lo regenera."
             )
+    monitoreo = manifiesto.get("monitoreo")
+    if monitoreo is not None:
+        for aviso in monitoreo["avisos"]:
+            avisos.append(f"Modelo de tiempo de traslado: {aviso} {monitoreo['recomendacion']}")
     for tabla in manifiesto["calidad"]["tablas"]:
         for falla in tabla["errores"]:
             avisos.append(f"ERROR en {tabla['tabla']} · {falla['nombre']}: {falla['detalle']}")
@@ -378,14 +399,18 @@ def _advertencias(manifiesto: dict[str, Any]) -> list[str]:
     return avisos
 
 
-def _resultado(pasos: list[Paso], descargas: dict[str, dict[str, Any]], reportes: list[ReporteValidacion]) -> str:
-    """error si falló algo que invalida los datos; con_advertencias si solo hay advertencias de calidad."""
+def _resultado(
+    pasos: list[Paso], descargas: dict[str, dict[str, Any]], reportes: list[ReporteValidacion], monitoreo: dict[str, Any] | None = None
+) -> str:
+    """error si falló algo que invalida los datos; con_advertencias si hay advertencias de calidad o el monitor avisa."""
     if any(not r.paso for r in reportes):
         return RESULTADO_ERROR
     if any(p.estado == ESTADO_FALLIDO and p.nombre not in PASOS_NO_CRITICOS for p in pasos):
         return RESULTADO_ERROR
     if any(e["estado"] == ESTADO_FALLIDO for e in descargas.values()):
         return RESULTADO_ERROR
+    if monitoreo is not None and monitoreo["estado"] in ("aviso", "reentrenar"):
+        return RESULTADO_ADVERTENCIAS
     return RESULTADO_ADVERTENCIAS if any(r.advertencias for r in reportes) else RESULTADO_OK
 
 
@@ -397,13 +422,14 @@ def construir_manifiesto(
     git: dict[str, Any],
     descargas: dict[str, dict[str, Any]],
     pasos: list[Paso],
+    monitoreo: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Arma el manifiesto de una corrida del pipeline."""
     reportes = [r for p in pasos for r in p.reportes]
     manifiesto: dict[str, Any] = {
         "proyecto": "Data Health MCD Unison",
         "id_corrida": f"{inicio:%Y%m%dT%H%M%S}",
-        "resultado": _resultado(pasos, descargas, reportes),
+        "resultado": _resultado(pasos, descargas, reportes, monitoreo),
         "corrida": {
             "inicio": inicio.isoformat(timespec="seconds"),
             "duracion_segundos": round(segundos, 2),
@@ -432,6 +458,7 @@ def construir_manifiesto(
             "tablas": [r.como_dict() for r in reportes],
         },
         "cifras": _cifras(reportes),
+        "monitoreo": monitoreo,
     }
     if git.get("commit") is None:
         manifiesto["corrida"]["motivo_sin_commit"] = git.get("motivo")
@@ -509,6 +536,14 @@ def run_pipeline(
     else:
         pasos.append(Paso("rutas de entrenamiento", ESTADO_OMITIDO, detalle="El ruteo no corrió o su tabla no cumple su contrato."))
 
+    # El monitoreo compara las rutas actuales contra la referencia del modelo: solo si esas rutas están bien
+    monitoreo = None
+    if pasos[-1].estado == ESTADO_EJECUTADO and pasos[-1].valido:
+        paso, monitoreo = paso_monitoreo()
+        pasos.append(paso)
+    else:
+        pasos.append(Paso("monitoreo del modelo", ESTADO_OMITIDO, detalle="Las rutas de entrenamiento no se generaron o no cumplen su contrato."))
+
     # El ranking usa la tabla final: solo si el ruteo la dejó y cumple su contrato
     ruteo = next(p for p in pasos if p.nombre == "ruteo")
     if ruteo.estado == ESTADO_EJECUTADO and ruteo.valido:
@@ -524,6 +559,7 @@ def run_pipeline(
         git=git,
         descargas=descargas,
         pasos=pasos,
+        monitoreo=monitoreo,
     )
     guardar_manifiesto(manifiesto)
     reporte = escribir_reporte(

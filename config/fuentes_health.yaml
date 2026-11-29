@@ -13,6 +13,12 @@ umbrales:
   cobertura_sakbe_minima: 0.95     # < 95 % de localidades con ruta SAKBÉ en ambos niveles: error, el pipeline se detiene
   cobertura_sakbe_aviso: 0.99      # < 99 %: advertencia (el 18/10/2026 era 99.2 %)
   tiempo_maximo_plausible_min: 360 # tiempos de más de 6 h se señalan para revisión (advertencia)
+  # Monitoreo del modelo de tiempo de traslado (src/health_data/modelo/monitoreo.py)
+  monitoreo_psi_aviso: 0.1         # PSI de una variable de 0.1 o más: sus datos cambiaron (advertencia)
+  monitoreo_psi_reentrenar: 0.2    # PSI de 0.2 o más: cambio fuerte, conviene reentrenar
+  monitoreo_caida_acierto: 0.02    # con rutas nuevas: si el acierto del umbral baja 2 puntos o más, reentrenar
+  monitoreo_aumento_error: 0.20    # con rutas nuevas: si el error medio sube 20 % o más, reentrenar
+  monitoreo_rutas_nuevas_minimas: 200  # con menos rutas nuevas, el desempeño todavía no es concluyente
 
 # Localidades que se excluyen del ruteo y del análisis (por cvegeo), con su motivo.
 # Para volver a incluir una, basta con quitarla de la lista y correr `make data`.
