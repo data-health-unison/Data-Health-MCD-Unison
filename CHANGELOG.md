@@ -14,6 +14,9 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Despliegue del tablero en Streamlit Community Cloud. `make paquete-tablero` empaca los datos que lee el tablero
   (2 MB) para adjuntarlos al Release; en la nube, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de
   la versión, verifica su huella y lo extrae sin rutas peligrosas. Se registra en `catalog/paquetes_tablero.csv`.
+- Logotipos oficiales de INEGI y de la API de Ruteo en el tablero (`assets/`, con su origen en `assets/LOGOS.md`) y
+  `references/condiciones_sakbe.md` con las condiciones de uso y las aclaraciones del INEGI, qué significan para el
+  proyecto y el texto de crédito, como piden esas condiciones.
 - Simulación "¿y si se abre un centro de salud aquí?" (`src/health_data/simulacion.py` y la vista 🏥 Simulación del
   tablero). Con el modelo de tiempo de traslado estima quién dejaría de tener acceso comprometido si se abriera un
   centro de salud o un hospital en una localidad, e incluye el ranking de las 10 mejores ubicaciones por nivel
