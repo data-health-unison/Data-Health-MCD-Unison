@@ -466,3 +466,69 @@ def barras_grupos_vulnerables(
         margin=dict(t=60, b=40, l=260, r=120),
     )
     return figura
+
+
+# --------------------------------------------------------------------------
+# Simulación "¿y si se abre un centro aquí?"
+# --------------------------------------------------------------------------
+
+COLOR_BENEFICIADA = COLOR_ADECUADO
+COLOR_SITIO = "#1A237E"
+
+
+def _capa_puntos(datos: pd.DataFrame, nombre: str, color: str, *, tamano=None, texto=None, opacidad: float = 0.8) -> go.Scattermapbox:
+    poblacion = pd.to_numeric(datos.get("population", pd.Series(10, index=datos.index)), errors="coerce").fillna(10)
+    return go.Scattermapbox(
+        lat=datos["latitude"],
+        lon=datos["longitude"],
+        mode="markers+text" if texto is not None else "markers",
+        name=nombre,
+        marker=dict(size=tamano if tamano is not None else np.clip(np.sqrt(poblacion) / 3, 5, 18), color=color, opacity=opacidad),
+        text=texto,
+        textposition="top center",
+        textfont=dict(size=13, color=COLOR_SITIO),
+        customdata=datos[["locality_name", "municipality_name", "population"]].to_numpy(),
+        hovertemplate="<b>%{customdata[0]}</b> (%{customdata[1]})<br>%{customdata[2]:,} habitantes<extra>" + nombre + "</extra>",
+    )
+
+
+def _layout_mapa(figura: go.Figure, titulo: str, centro: tuple[float, float], zoom: float = 5.8) -> go.Figure:
+    figura.update_layout(
+        template=PLANTILLA,
+        title=titulo,
+        height=600,
+        mapbox=dict(**estilo_mapa_base(), zoom=zoom, center=dict(lat=centro[0], lon=centro[1])),
+        margin=dict(t=60, b=10, l=10, r=10),
+        legend=dict(orientation="h", y=-0.02),
+    )
+    return figura
+
+
+def mapa_simulacion(
+    siguen_comprometidas: pd.DataFrame,
+    beneficiadas: pd.DataFrame,
+    sitio: dict,
+    *,
+    titulo: str = "Efecto de abrir en el sitio elegido",
+) -> go.Figure:
+    """Las localidades que dejan de tener acceso comprometido, las que lo siguen teniendo y el sitio nuevo."""
+    figura = go.Figure()
+    if not siguen_comprometidas.empty:
+        figura.add_trace(_capa_puntos(siguen_comprometidas, "Siguen con acceso comprometido", COLOR_ALERTA, opacidad=0.45))
+    if not beneficiadas.empty:
+        figura.add_trace(_capa_puntos(beneficiadas, "Dejan de tener acceso comprometido", COLOR_BENEFICIADA))
+    figura.add_trace(_capa_puntos(pd.DataFrame([sitio]), "Sitio nuevo", COLOR_SITIO, tamano=20, texto=["Sitio nuevo"], opacidad=1.0))
+    return _layout_mapa(figura, titulo, (float(sitio["latitude"]), float(sitio["longitude"])), zoom=6.6)
+
+
+def mapa_ranking(ubicaciones: pd.DataFrame, comprometidas: pd.DataFrame, *, titulo: str) -> go.Figure:
+    """Las mejores ubicaciones, numeradas por su rango, sobre las localidades con acceso comprometido."""
+    if ubicaciones.empty:
+        return _figura_vacia("No hay ubicaciones que beneficien a alguien con este nivel.")
+    figura = go.Figure()
+    if not comprometidas.empty:
+        figura.add_trace(_capa_puntos(comprometidas, "Con acceso comprometido hoy", COLOR_ALERTA, opacidad=0.35))
+    sitios = ubicaciones.rename(columns={"latitud": "latitude", "longitud": "longitude", "localidad": "locality_name",
+                                         "municipio": "municipality_name", "poblacion": "population"})
+    figura.add_trace(_capa_puntos(sitios, "Mejores ubicaciones", COLOR_SITIO, tamano=16, texto=sitios["rango"].astype(str).tolist(), opacidad=1.0))
+    return _layout_mapa(figura, titulo, (float(sitios["latitude"].mean()), float(sitios["longitude"].mean())), zoom=6.0)

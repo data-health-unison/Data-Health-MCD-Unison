@@ -18,7 +18,7 @@ _RAIZ = Path(__file__).resolve().parent
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-from health_data import __version__, analisis, config  # noqa: E402
+from health_data import __version__, analisis, config, simulacion  # noqa: E402
 from health_data.processing import cartografia  # noqa: E402
 from health_data.visualization import mapas  # noqa: E402
 
@@ -64,6 +64,7 @@ PAGINAS = [
     "📍 Localidades prioritarias",
     "👥 Grupos vulnerables",
     "📋 Tabla de localidades",
+    "🏥 Simulación",
     "🔍 Metodología y fuentes",
 ]
 NIVELES = {
@@ -145,6 +146,25 @@ def cargar_geojson_sonora() -> dict | None:
     """Carga la cartografía vectorial de los 72 municipios de Sonora."""
     cartografia.asegurar_cartografia()
     return cartografia.cargar_geojson(cartografia.NOMBRE_MUNICIPIOS_SONORA)
+
+
+@st.cache_resource(show_spinner=False)
+def cargar_modelo():
+    """El modelo de tiempo de traslado exportado, o None si falta (por ejemplo, antes de `make entrenar`)."""
+    from health_data.modelo.predecir import ModeloTiempo
+
+    try:
+        return ModeloTiempo.cargar(procesados=config.PROCESSED_DATA_DIR)
+    except Exception as exc:  # Sin modelo o sin sus datos, la vista lo explica en vez de romperse
+        log.warning("No se pudo cargar el modelo de tiempo de traslado: %s", exc)
+        return None
+
+
+@st.cache_data(show_spinner=False)
+def cargar_ranking() -> pd.DataFrame:
+    """Ranking de ubicaciones que calcula el pipeline; vacío si no existe."""
+    ruta = config.PROCESSED_DATA_DIR / simulacion.ARCHIVO_SALIDA.name
+    return pd.read_parquet(ruta) if ruta.exists() else pd.DataFrame()
 
 
 @st.cache_data(show_spinner=False)
@@ -459,6 +479,95 @@ def vista_tabla(tabla: pd.DataFrame) -> None:
     )
 
 
+def vista_simulacion(tabla: pd.DataFrame, umbrales: dict) -> None:
+    st.title("¿Y si se abre un centro de salud aquí?")
+    st.markdown(
+        "Elige qué abrir y dónde. El **modelo de tiempo de traslado** estima cuánto tardaría cada localidad cercana en "
+        "llegar al sitio nuevo; cada una se queda con el menor entre su tiempo actual y el estimado, y se recalcula el "
+        "acceso comprometido con los umbrales de la barra lateral. Se considera una ubicación a la vez."
+    )
+    modelo = cargar_modelo()
+    if modelo is None:
+        st.info("Falta el modelo de tiempo de traslado. Se genera con `make entrenar` (ver README).")
+        return
+
+    etiquetas = {"Hospital (2do nivel)": "segundo", "Centro de salud (1er nivel)": "primer"}
+    nivel = etiquetas[st.radio("Qué abrir", list(etiquetas), horizontal=True)]
+    nombre_nivel = simulacion.NIVELES_SIMULACION[nivel][1]
+    ranking = cargar_ranking()
+    top = ranking[ranking["nivel"] == nivel].head(10) if not ranking.empty else pd.DataFrame()
+
+    opciones = tabla.sort_values(["locality_name", "municipality_name"])
+    ids = opciones["locality_id"].tolist()
+    etiqueta = dict(zip(ids, opciones["locality_name"] + " (" + opciones["municipality_name"] + ") · "
+                        + opciones["population"].map("{:,}".format) + " hab."))
+    inicial = ids.index(top.iloc[0]["cvegeo"]) if not top.empty and top.iloc[0]["cvegeo"] in ids else 0
+    sitio = st.selectbox(f"Dónde abrir el {nombre_nivel}", ids, index=inicial, format_func=etiqueta.get)
+
+    resultado = simulacion.simular(
+        tabla, modelo, sitio, nivel, umbral_primer=umbrales["umbral_primer"], umbral_segundo=umbrales["umbral_segundo"],
+        umbrales=umbrales["umbrales"],
+    )
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric("Personas que dejarían de tener acceso comprometido", f"{resultado.personas_beneficiadas:,}")
+    k2.metric("Localidades", f"{resultado.antes['localidades'] - resultado.despues['localidades']:,}")
+    k3.metric(
+        "Con acceso comprometido en Sonora", f"{resultado.despues['personas']:,}",
+        delta=f"{-resultado.personas_beneficiadas:,}" if resultado.personas_beneficiadas else None, delta_color="inverse",
+    )
+    k4.metric("Localidades que llegarían más rápido", f"{len(resultado.mas_rapidas):,}")
+    st.caption(
+        f"Estimado con el modelo de tiempo de traslado, que se equivoca en promedio ± {modelo.error_tipico_min:.0f} min "
+        "(ver `models/tiempo_traslado/FICHA.md`). Solo se consideran localidades a menos de "
+        f"{simulacion.RADIO_MAX_KM:.0f} km en línea recta. {ACLARACION_SAKBE}"
+    )
+
+    t = analisis.preparar_tabla(tabla)
+    antes = analisis.acceso_comprometido(t, **umbrales)
+    siguen = t[antes & ~t["locality_id"].isin(resultado.beneficiadas["locality_id"])]
+    st.plotly_chart(
+        mapas.mapa_simulacion(siguen, resultado.beneficiadas, resultado.sitio,
+                              titulo=f"Abrir un {nombre_nivel} en {resultado.sitio['locality_name']}"),
+        use_container_width=True,
+    )
+    if resultado.personas_beneficiadas:
+        grupos = pd.DataFrame(
+            {"Grupo": [analisis.GRUPOS_VULNERABLES[g] for g in resultado.grupos], "Personas": list(resultado.grupos.values())}
+        )
+        c1, c2 = st.columns([1, 2])
+        with c1:
+            st.markdown("**De las personas beneficiadas**")
+            st.dataframe(grupos, hide_index=True, use_container_width=True)
+        with c2:
+            st.markdown("**Localidades que dejarían de tener acceso comprometido**")
+            st.dataframe(
+                resultado.beneficiadas.rename(columns={
+                    "locality_name": "Localidad", "municipality_name": "Municipio", "population": "Población",
+                    "tiempo_actual_min": "Minutos hoy", "tiempo_simulado_min": "Minutos con el sitio nuevo",
+                })[["Localidad", "Municipio", "Población", "Minutos hoy", "Minutos con el sitio nuevo"]].round(0),
+                hide_index=True, use_container_width=True,
+            )
+    else:
+        st.info(f"Con estos umbrales, un {nombre_nivel} aquí no sacaría a nadie del acceso comprometido.")
+
+    st.subheader(f"Las 10 ubicaciones donde un {nombre_nivel} beneficiaría a más personas")
+    if top.empty:
+        st.info("El ranking se calcula con `make data` cuando ya está el modelo exportado.")
+        return
+    st.caption(
+        "Calculado con los umbrales del proyecto (60 min al centro de salud y 120 al hospital) entre las localidades de "
+        "100 habitantes o más. Cada ubicación se evalúa sola: los beneficios de dos no se suman."
+    )
+    st.plotly_chart(mapas.mapa_ranking(top, t[analisis.acceso_comprometido(t, umbrales=umbrales["umbrales"])],
+                                       titulo=f"Mejores ubicaciones para un {nombre_nivel}"), use_container_width=True)
+    st.dataframe(
+        top.rename(columns={"rango": "Lugar", "localidad": "Localidad", "municipio": "Municipio", "poblacion": "Población",
+                            "personas_beneficiadas": "Personas beneficiadas", "localidades_beneficiadas": "Localidades beneficiadas"})
+        [["Lugar", "Localidad", "Municipio", "Población", "Personas beneficiadas", "Localidades beneficiadas"]],
+        hide_index=True, use_container_width=True,
+    )
+
+
 def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto: dict) -> None:
     st.title("Metodología, fuentes y calidad")
     u = cfg.umbrales
@@ -607,6 +716,8 @@ def main() -> None:
         )
         return
 
+    # La simulación usa todo el estado: un hospital beneficia también a los municipios vecinos
+    tabla_estatal = tabla
     # Si hay filtro de municipio aplicado
     if controles["municipio"] != "Todos":
         tabla = tabla[tabla["municipality_name"] == controles["municipio"]].copy()
@@ -648,6 +759,8 @@ def main() -> None:
         vista_grupos(tabla, umbrales)
     elif pagina == "📋 Tabla de localidades":
         vista_tabla(tabla)
+    elif pagina == "🏥 Simulación":
+        vista_simulacion(tabla_estatal, umbrales)
     elif pagina == "🔍 Metodología y fuentes":
         vista_metodologia(tabla, cfg, manifiesto)
 

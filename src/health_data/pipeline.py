@@ -232,6 +232,21 @@ def paso_rutas_entrenamiento(contexto: Contexto | None = None) -> Paso:
     return paso
 
 
+def paso_simulacion(contexto: Contexto | None = None) -> Paso:
+    """Ranking de ubicaciones de la simulación, con el modelo exportado y la tabla final ya validada."""
+    from health_data import simulacion
+    from health_data.config import DIR_MODELO_TIEMPO
+
+    nombre = "ranking de ubicaciones"
+    if not (DIR_MODELO_TIEMPO / "metadatos.json").exists():
+        return Paso(nombre, ESTADO_OMITIDO, detalle="Falta el modelo exportado; `make entrenar` lo genera.")
+    log.info("=== Paso: Ranking de ubicaciones de la simulación ===")
+    paso = _ejecutar(nombre, simulacion.main)
+    if paso.estado == ESTADO_EJECUTADO:
+        _validar_salidas(paso, simulacion.SALIDAS, contexto or _contexto())
+    return paso
+
+
 def paso_ruteo() -> Paso:
     """Recalcula la tabla final usando solo rutas SAKBÉ en caché (no gasta cuota).
 
@@ -493,6 +508,13 @@ def run_pipeline(
         pasos.append(paso_rutas_entrenamiento(contexto))
     else:
         pasos.append(Paso("rutas de entrenamiento", ESTADO_OMITIDO, detalle="El ruteo no corrió o su tabla no cumple su contrato."))
+
+    # El ranking usa la tabla final: solo si el ruteo la dejó y cumple su contrato
+    ruteo = next(p for p in pasos if p.nombre == "ruteo")
+    if ruteo.estado == ESTADO_EJECUTADO and ruteo.valido:
+        pasos.append(paso_simulacion(contexto))
+    else:
+        pasos.append(Paso("ranking de ubicaciones", ESTADO_OMITIDO, detalle="El ruteo no corrió o su tabla no cumple su contrato."))
 
     segundos = time.monotonic() - reloj
     manifiesto = construir_manifiesto(
