@@ -49,7 +49,8 @@ docs: cifras actualizadas tras el ruteo final
 Todo cambio entra a `main` por pull request; nadie sube commits directo a `main`.
 
 1. Antes de abrirlo, `make test` y `make lint` deben pasar. Si el cambio toca los datos, también `make data` (o
-   `make reprocesar`), que termina con código 1 si alguna tabla no cumple su contrato.
+   `make reprocesar`), que termina con código 1 si alguna tabla no cumple su contrato. Al abrirlo, el CI corre lo
+   mismo y además construye la imagen de Docker; `main` no acepta un PR con el CI en rojo.
 2. El título sigue el formato de los commits: `feat: candidatos de respaldo cuando SAKBÉ no ubica a un
    establecimiento`.
 3. Si el cambio agrega, quita o renombra una columna de una tabla de `data/processed`, o cambia sus valores

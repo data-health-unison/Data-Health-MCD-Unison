@@ -11,6 +11,8 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Integración continua con GitHub Actions en cada PR y en cada cambio a `main`: lint, pruebas, construcción de la
+  imagen de Docker, pruebas dentro de ella y arranque del tablero.
 - Contratos de calidad con pandera para las 7 tablas de `data/processed` (`src/health_data/calidad/`): columnas,
   tipos, nulos, claves únicas, rangos y categorías, más reglas entre tablas. Entre ellas: la tabla final tiene
   todas las localidades de ITER menos las excluidas, con su misma población; cada destino existe en CLUES y es

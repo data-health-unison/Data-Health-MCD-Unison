@@ -1,5 +1,7 @@
 # Accesibilidad a Servicios de Salud en Sonora
 
+[![CI](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/workflows/ci.yml/badge.svg)](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/workflows/ci.yml)
+
 Proyecto de ciencia de datos para identificar localidades de Sonora con mayores tiempos de traslado por carretera hacia establecimientos de salud de primer y segundo nivel.
 
 ## Objetivo
@@ -320,6 +322,19 @@ difundidos deben citar a INEGI y a la API de Ruteo, como piden sus condiciones d
 
 Las convenciones de ramas, commits, pull requests y versiones están en [CONTRIBUTING.md](CONTRIBUTING.md).
 Los cambios de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+
+### Integración continua
+
+En cada pull request y en cada cambio a `main`, GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml))
+corre dos trabajos:
+
+- **Pruebas y lint:** Ruff y pytest en Python 3.12.
+- **Imagen de Docker:** construye la imagen como lo haría un tercero, corre las pruebas dentro de ella y levanta el
+  tablero para comprobar que responde.
+
+Un PR no se puede fusionar si alguno falla. El CI no tiene los datos (`data/` no está en git), así que las pruebas
+que leen datos reales se saltan ahí y corren en las computadoras del equipo; la calidad de los datos reales la
+revisan los contratos en cada `make data`.
 
 ## Equipo
 
