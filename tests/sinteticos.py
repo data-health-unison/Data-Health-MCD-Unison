@@ -180,3 +180,24 @@ def proyecto(raiz: Path) -> Contexto:
     coneval().to_parquet(procesados / "coneval-acc-001_localidades.parquet", index=False)
     escribir_crudo_iter(crudos)
     return Contexto(procesados=procesados, crudos=crudos)
+
+
+def rutas() -> pd.DataFrame:
+    """Rutas de entrenamiento: cada localidad de ITER a su centro de salud y a su hospital."""
+    filas = []
+    for i, cvegeo in enumerate(IDS):
+        for nivel, clues_destino, lat_d, lon_d, km, minutos in (
+            ("primer", CENTRO_DE_SALUD, 29.82, -110.23, 3.0 + i, 6.0 + i),
+            ("segundo", HOSPITAL, 31.33, -109.55, 190.0 + i, 150.0 + i),
+        ):
+            filas.append(
+                {
+                    "cvegeo": cvegeo, "cve_mun": cvegeo[2:5], "nivel": nivel, "clues": clues_destino,
+                    "rango_candidato": 1, "latitud_origen": 29.85, "longitud_origen": -110.25,
+                    "latitud_destino": lat_d, "longitud_destino": lon_d,
+                    "distancia_recta_km": km * 0.8, "distancia_km": km, "tiempo_min": minutos,
+                    "consultado_en": "2026-10-16T10:00:00",
+                }
+            )
+    tabla = pd.DataFrame(filas)
+    return tabla.astype({c: "string" for c in ("cvegeo", "cve_mun", "nivel", "clues", "consultado_en")})

@@ -156,6 +156,7 @@ def test_cada_regla_se_llama_como_su_comprobacion(tmp_path) -> None:
         "salud-001_establecimientos.parquet": sinteticos.clues(),
         "coneval-acc-001_localidades.parquet": sinteticos.coneval(),
         ARCHIVO_FINAL: sinteticos.final(),
+        "rutas_entrenamiento.parquet": sinteticos.rutas(),
     }
     for archivo, tabla in tablas.items():
         nombres = {c.nombre for c in validar(tabla, archivo, contexto).comprobaciones}

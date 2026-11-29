@@ -597,6 +597,109 @@ ESQUEMA_FINAL = pa.DataFrameSchema(
 
 
 # --------------------------------------------------------------------------
+# Rutas de entrenamiento del modelo de tiempo de traslado
+# --------------------------------------------------------------------------
+
+ARCHIVO_RUTAS = "rutas_entrenamiento.parquet"
+# Mismos candidatos que prueba el ruteo: los 2 más cercanos y 3 de respaldo
+CANDIDATOS_RUTEO = 5
+VELOCIDAD_PLAUSIBLE_KMH = (15.0, 110.0)
+
+
+@regla("origenes_en_iter", SEVERIDAD_ERROR)
+def rutas_origenes_en_iter(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
+    """Cada ruta sale de una localidad de ITER que no está excluida."""
+    nombre = "origenes_en_iter"
+    iter_ = _leer_si_existe(contexto, ARCHIVO_ITER, ["cvegeo"])
+    if iter_ is None:
+        return _sin_dependencia(nombre, ARCHIVO_ITER)
+    validas = set(iter_["cvegeo"]) - contexto.excluidas
+    malas = sorted(set(tabla["cvegeo"]) - validas)
+    return Comprobacion(
+        nombre,
+        not malas,
+        f"Las {tabla['cvegeo'].nunique():,} localidades de origen están en ITER y no están excluidas."
+        if not malas
+        else f"{len(malas):,} localidades de origen que no están en ITER o están excluidas (por ejemplo {', '.join(malas[:3])}).",
+        valor=len(malas),
+    )
+
+
+@regla("destinos_del_nivel", SEVERIDAD_ERROR)
+def rutas_destinos_del_nivel(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
+    """Cada destino existe en CLUES y cuenta como establecimiento de su nivel (según niveles.py)."""
+    nombre = "destinos_del_nivel"
+    clues = _leer_si_existe(contexto, ARCHIVO_CLUES, ["clues", "nivel_atencion", "tipo_establecimiento"])
+    if clues is None:
+        return _sin_dependencia(nombre, ARCHIVO_CLUES)
+    del_nivel = {"primer": set(clues.loc[es_primer_nivel(clues), "clues"]), "segundo": set(clues.loc[es_segundo_nivel(clues), "clues"])}
+    malas = int(sum((~tabla.loc[tabla["nivel"] == n, "clues"].isin(c)).sum() for n, c in del_nivel.items()))
+    return Comprobacion(
+        nombre,
+        malas == 0,
+        "Todos los destinos existen en CLUES y son de su nivel." if malas == 0 else f"{malas:,} rutas con destino que no está en CLUES o no es de su nivel.",
+        valor=malas,
+    )
+
+
+@regla("velocidad_plausible", SEVERIDAD_ADVERTENCIA)
+def rutas_velocidad_plausible(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
+    """La velocidad implícita de cada ruta (distancia entre tiempo) está entre 15 y 110 km/h."""
+    minima, maxima = VELOCIDAD_PLAUSIBLE_KMH
+    velocidad = tabla["distancia_km"] / (tabla["tiempo_min"] / 60)
+    fuera = int(((velocidad < minima) | (velocidad > maxima)).sum())
+    return Comprobacion(
+        "velocidad_plausible",
+        fuera == 0,
+        f"Todas entre {minima:.0f} y {maxima:.0f} km/h (mediana {velocidad.median():.1f})."
+        if fuera == 0
+        else f"{fuera:,} rutas con velocidad implícita fuera de {minima:.0f} a {maxima:.0f} km/h; revisar antes de entrenar.",
+        valor=fuera,
+        severidad=SEVERIDAD_ADVERTENCIA,
+    )
+
+
+@regla("carretera_no_mas_corta_que_recta", SEVERIDAD_ADVERTENCIA)
+def rutas_carretera_no_mas_corta(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
+    """La distancia por carretera no es mucho menor que la distancia en línea recta (más de 10 % y 1 km)."""
+    cortas = int((tabla["distancia_km"] < tabla["distancia_recta_km"] * 0.9 - 1).sum())
+    return Comprobacion(
+        "carretera_no_mas_corta_que_recta",
+        cortas == 0,
+        "Ninguna ruta es mucho más corta que la línea recta."
+        if cortas == 0
+        else f"{cortas:,} rutas más cortas por carretera que en línea recta: SAKBÉ mide desde el punto de la red más "
+        "cercano a la localidad, que puede quedar lejos de ella.",
+        valor=cortas,
+        severidad=SEVERIDAD_ADVERTENCIA,
+    )
+
+
+ESQUEMA_RUTAS = pa.DataFrameSchema(
+    {
+        "cvegeo": columna(TEXTO, clave_localidad()),
+        "cve_mun": columna(TEXTO, formato(r"^\d{3}$", "3 dígitos")),
+        "nivel": columna(TEXTO, uno_de(["primer", "segundo"])),
+        "clues": columna(TEXTO, clave_clues()),
+        "rango_candidato": columna("int64", Check.in_range(1, CANDIDATOS_RUTEO, error=f"entre 1 y {CANDIDATOS_RUTEO}")),
+        "latitud_origen": columna("float64", latitud_sonora()),
+        "longitud_origen": columna("float64", longitud_sonora()),
+        "latitud_destino": columna("float64", latitud_sonora()),
+        "longitud_destino": columna("float64", longitud_sonora()),
+        "distancia_recta_km": columna("float64", no_negativo()),
+        "distancia_km": columna("float64", no_negativo()),
+        "tiempo_min": columna("float64", positivo()),
+        "consultado_en": columna(TEXTO, no_vacio()),
+    },
+    checks=[
+        Check(lambda t: t["cvegeo"].str[2:5] == t["cve_mun"], error="cve_mun es la del cvegeo"),
+        Check(lambda t: ~t.duplicated(["cvegeo", "nivel", "clues"], keep=False), error="una sola ruta por localidad, nivel y destino"),
+    ],
+    strict=True,
+)
+
+
+# --------------------------------------------------------------------------
 # Registro: un contrato por archivo de data/processed
 # --------------------------------------------------------------------------
 
@@ -662,6 +765,13 @@ CONTRATOS: dict[str, Contrato] = {
                 final_sin_estimadas,
             ),
             diccionario="diccionario_accesibilidad_localidades.md",
+        ),
+        Contrato(
+            ARCHIVO_RUTAS,
+            "Rutas SAKBÉ medidas entre localidades y establecimientos, para entrenar el modelo de tiempo de traslado",
+            ESQUEMA_RUTAS,
+            reglas=(rutas_origenes_en_iter, rutas_destinos_del_nivel, rutas_velocidad_plausible, rutas_carretera_no_mas_corta),
+            diccionario="diccionario_rutas_entrenamiento.md",
         ),
     ]
 }

@@ -305,3 +305,41 @@ Solo estas columnas: una de más o una que falte es error. Qué significa cada u
 | `tiempos_plausibles` | advertencia | Ningún tiempo de traslado pasa de `tiempo_maximo_plausible_min`; si pasa, conviene revisar que sea real. |
 | `hospital_mas_cerca_que_centro_de_salud` | advertencia | El hospital más cercano no queda más cerca que el centro de salud más cercano (el cálculo lo evita). |
 | `localidades_sin_consultar` | advertencia | Todas las localidades se consultaron en SAKBÉ (ninguna queda como `estimado`). |
+
+## `rutas_entrenamiento.parquet`
+
+Rutas SAKBÉ medidas entre localidades y establecimientos, para entrenar el modelo de tiempo de traslado.
+
+### Columnas (13)
+
+Solo estas columnas: una de más o una que falte es error. Qué significa cada una: [diccionario_rutas_entrenamiento.md](diccionario_rutas_entrenamiento.md).
+
+| Columna | Qué debe cumplir |
+|---|---|
+| `cvegeo` | string[python], sin nulos, clave de localidad de Sonora (26 y 7 dígitos) |
+| `cve_mun` | string[python], sin nulos, 3 dígitos |
+| `nivel` | string[python], sin nulos, uno de: primer \| segundo |
+| `clues` | string[python], sin nulos, clave CLUES (5 letras y 6 dígitos) |
+| `rango_candidato` | int64, sin nulos, entre 1 y 5 |
+| `latitud_origen` | float64, sin nulos, latitud de Sonora (25.5 a 33.0) |
+| `longitud_origen` | float64, sin nulos, longitud de Sonora (−116.0 a −108.0) |
+| `latitud_destino` | float64, sin nulos, latitud de Sonora (25.5 a 33.0) |
+| `longitud_destino` | float64, sin nulos, longitud de Sonora (−116.0 a −108.0) |
+| `distancia_recta_km` | float64, sin nulos, ≥ 0 |
+| `distancia_km` | float64, sin nulos, ≥ 0 |
+| `tiempo_min` | float64, sin nulos, > 0 |
+| `consultado_en` | string[python], sin nulos, no vacío |
+
+### Reglas entre columnas
+
+- cve_mun es la del cvegeo
+- una sola ruta por localidad, nivel y destino
+
+### Reglas propias
+
+| Regla | Severidad | Qué revisa |
+|---|---|---|
+| `origenes_en_iter` | error | Cada ruta sale de una localidad de ITER que no está excluida. |
+| `destinos_del_nivel` | error | Cada destino existe en CLUES y cuenta como establecimiento de su nivel (según niveles.py). |
+| `velocidad_plausible` | advertencia | La velocidad implícita de cada ruta (distancia entre tiempo) está entre 15 y 110 km/h. |
+| `carretera_no_mas_corta_que_recta` | advertencia | La distancia por carretera no es mucho menor que la distancia en línea recta (más de 10 % y 1 km). |

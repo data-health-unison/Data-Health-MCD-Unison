@@ -49,6 +49,10 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(pipeline, "ensure_directories", lambda: None)
     monkeypatch.setattr(pipeline, "paso_cartografia", lambda **_: None)
     monkeypatch.setattr(pipeline, "paso_descargas", lambda **_: {})
+    # Sin la tabla de entrenamiento real: lee el caché y las tablas de data/ del proyecto
+    monkeypatch.setattr(
+        pipeline, "paso_rutas_entrenamiento", lambda *_: pipeline.Paso("rutas de entrenamiento", pipeline.ESTADO_OMITIDO)
+    )
     sinteticos.proyecto(tmp_path)
     return tmp_path
 
@@ -305,6 +309,27 @@ def test_procesamientos_declaran_crudo_y_salidas() -> None:
         for salida in modulo.SALIDAS:
             assert contrato_de(salida) is not None, f"{salida.name} no tiene contrato"
     assert contrato_de(pipeline.ARCHIVO_TABLA_FINAL) is not None
+    from health_data.processing import rutas_entrenamiento
+
+    assert all(contrato_de(s) is not None for s in rutas_entrenamiento.SALIDAS)
+
+
+def test_rutas_de_entrenamiento_solo_si_el_ruteo_corrio(entorno, monkeypatch) -> None:
+    llamadas = []
+    monkeypatch.setattr(
+        pipeline, "paso_rutas_entrenamiento",
+        lambda *_: llamadas.append("rutas") or pipeline.Paso("rutas de entrenamiento", pipeline.ESTADO_EJECUTADO),
+    )
+    monkeypatch.setattr(pipeline, "paso_ruteo", _ruteo_falso([]))
+    _guardar_final(sinteticos.final())
+    pipeline.run_pipeline()
+    assert llamadas == ["rutas"]
+
+    # Si el ruteo falla, no corre
+    monkeypatch.setattr(pipeline, "paso_ruteo", lambda: pipeline._ejecutar("ruteo", lambda: 1 / 0))
+    manifiesto = pipeline.run_pipeline()
+    assert llamadas == ["rutas"]
+    assert _paso(manifiesto, "rutas de entrenamiento")["estado"] == "omitido"
 
 
 def test_reprocesar_no_descarga(entorno, monkeypatch) -> None:
