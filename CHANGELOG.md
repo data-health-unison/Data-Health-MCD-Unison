@@ -11,6 +11,9 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Logotipos oficiales de INEGI y de la API de Ruteo en el tablero (`assets/`, con su origen en `assets/LOGOS.md`) y
+  `references/condiciones_sakbe.md` con las condiciones de uso y las aclaraciones del INEGI, qué significan para el
+  proyecto y el texto de crédito, como piden esas condiciones.
 - Modelo de tiempo de traslado por carretera (`src/health_data/modelo/`, `make entrenar`). Es un gradient boosting
   evaluado con validación cruzada por municipio contra la fórmula calibrada: acierta el lado del umbral en el 95.3 %
   de las rutas (la fórmula, 92.6 %) con 9.4 min de error medio (13.9). Cada entrenamiento se registra en MLflow, y
