@@ -102,11 +102,27 @@ Cada corrida deja un manifiesto en `data/processed/manifiesto.json` (el último,
 - qué pasó en cada paso: ejecutado, reutilizado, omitido o fallido;
 - cada archivo de `data/processed` con su huella, filas y columnas, y el commit con que se generó (cada parquet
   lo lleva guardado en sus metadatos);
-- todas las comprobaciones de la validación.
+- el resultado de los contratos de calidad de cada tabla (ver abajo);
+- el resultado de la corrida: `ok`, `con_advertencias` o `error`.
 
 Al final, la terminal lista lo que conviene revisar. Por ejemplo, un archivo reutilizado que se generó con otro
 commit: si su código cambió, `make reprocesar` regenera todo lo procesado con los crudos que ya están. No hay
 que usar `--forzar` para eso, porque además vuelve a descargar las fuentes y puede traer una edición nueva.
+
+### Contratos de calidad
+
+Cada tabla de `data/processed` tiene un contrato en `src/health_data/calidad/contratos.py`. Está escrito con
+[pandera](https://pandera.readthedocs.io/) y declara las columnas y tipos, los nulos permitidos, las claves únicas,
+los rangos y las categorías. Además tiene reglas propias, también entre tablas: por ejemplo, que la tabla final
+tenga todas las localidades de ITER o que la población de ITER sume el total estatal del Censo.
+
+- **Error:** la tabla no se guarda (queda la versión anterior), los pasos que dependen de ella no corren y
+  `make data` termina con código 1.
+- **Advertencia:** la tabla se guarda, pero la corrida termina "con advertencias" y lista qué revisar.
+
+Las salidas reutilizadas también se validan, porque pueden venir de otro código o de otra rama. `make validar`
+revisa todas las tablas sin correr el pipeline. Si un cambio agrega, quita o renombra una columna, su contrato
+se actualiza en el mismo PR.
 
 ### Descargar una sola fuente
 
@@ -286,8 +302,8 @@ CONEVAL. Ni SAKBÉ ni la estimación miden cómo maneja la gente en cada lugar: 
 velocidad según el tipo de vía, igual en todo el estado.
 
 `primary_method` y `secondary_method` indican `sakbe`, `coneval` o `estimado` por nivel, y
-`routing_consulted_at` la fecha de consulta. La validación
-`cobertura_ruteo_sakbe` exige al menos 70 % de localidades en `ok`.
+`routing_consulted_at` la fecha de consulta. El contrato de la tabla final exige al menos 95 % de localidades en
+`ok` y avisa debajo de 99 %.
 
 ## Alcance y limitaciones
 

@@ -10,7 +10,7 @@ from health_data.config import (
     RAW_DATA_DIR,
     ensure_directories,
 )
-from health_data.trazabilidad import guardar_parquet
+from health_data.calidad import guardar_validado
 
 ARCHIVO_CRUDO = RAW_DATA_DIR / "iter_26csv20.zip"
 ARCHIVO_SALIDA = PROCESSED_DATA_DIR / "inegi-pop-001_localidades.parquet"
@@ -207,7 +207,8 @@ def main() -> None:
 
     crudo = leer_crudo()
     tabla = procesar(crudo)
-    guardar_parquet(tabla, ARCHIVO_SALIDA)
+    # Solo se guarda si cumple su contrato (calidad/contratos.py); si no, queda la tabla anterior
+    guardar_validado(tabla, ARCHIVO_SALIDA)
 
     ruta = ARCHIVO_SALIDA.relative_to(PROJECT_ROOT).as_posix()
     quitadas = len(crudo) - len(tabla)

@@ -22,12 +22,13 @@ import re
 import sys
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 from health_data import __version__
+from health_data.calidad import Contexto, ErrorDeCalidad, ReporteValidacion, validar_archivo
 from health_data.config import (
     ARCHIVO_MANIFIESTO,
     ARCHIVO_TABLA_FINAL,
@@ -35,12 +36,12 @@ from health_data.config import (
     PROCESSED_DATA_DIR,
     PROJECT_ROOT,
     RAW_DATA_DIR,
+    cargar_configuracion,
     ensure_directories,
 )
 from health_data.ingestion.descarga import descargar_dataset, fuentes_descargables
 from health_data.processing import cartografia
 from health_data.trazabilidad import describir_archivo, estado_git, ruta_relativa
-from health_data.validacion import ReporteValidacion, validar_archivo_procesado
 
 log = logging.getLogger("health_data.pipeline")
 
@@ -61,23 +62,45 @@ PROCESAMIENTOS: tuple[tuple[str, str], ...] = (
     ("SALUD-001", "health_data.processing.salud_001"),
     ("INEGI-GEO-001", "health_data.processing.inegi_geo_001"),
 )
-# Entradas del ruteo, que deja la tabla final
+# Entradas del ruteo, que deja la tabla final. Si alguna no cumple su contrato, el ruteo no corre.
 INSUMOS_RUTEO = ("inegi-pop-001_localidades.parquet", "salud-001_establecimientos.parquet")
+FUENTES_DEL_RUTEO = ("INEGI-POP-001", "SALUD-001", "CONEVAL-ACC-001")
+# Pasos cuya falla no invalida los datos (la cartografía solo la usan los mapas del tablero)
+PASOS_NO_CRITICOS = ("cartografia",)
 
 ESTADO_EJECUTADO = "ejecutado"
 ESTADO_REUTILIZADO = "reutilizado"
 ESTADO_OMITIDO = "omitido"
 ESTADO_FALLIDO = "fallido"
 
+RESULTADO_OK = "ok"
+RESULTADO_ADVERTENCIAS = "con_advertencias"
+RESULTADO_ERROR = "error"
+
 
 @dataclass
 class Paso:
-    """Qué pasó en un paso del pipeline."""
+    """Qué pasó en un paso del pipeline y la calidad de lo que dejó."""
 
     nombre: str
     estado: str
     segundos: float = 0.0
     detalle: str = ""
+    reportes: list[ReporteValidacion] = field(default_factory=list, repr=False)
+
+    @property
+    def valido(self) -> bool:
+        """Terminó (o se reutilizó) y lo que dejó cumple su contrato."""
+        return self.estado in (ESTADO_EJECUTADO, ESTADO_REUTILIZADO) and all(r.paso for r in self.reportes)
+
+    def como_dict(self) -> dict[str, Any]:
+        return {
+            "nombre": self.nombre,
+            "estado": self.estado,
+            "segundos": self.segundos,
+            "detalle": self.detalle,
+            "tablas": [r.nombre_dataset for r in self.reportes],
+        }
 
 
 def _ejecutar(nombre: str, funcion: Callable[[], Any]) -> Paso:
@@ -85,6 +108,10 @@ def _ejecutar(nombre: str, funcion: Callable[[], Any]) -> Paso:
     inicio = time.monotonic()
     try:
         codigo = funcion()
+    except ErrorDeCalidad as exc:
+        log.error("[%s] %s", nombre, exc)
+        detalle = f"{exc.reporte.nombre_dataset} no cumple su contrato; no se guardó y queda la versión anterior."
+        return Paso(nombre, ESTADO_FALLIDO, round(time.monotonic() - inicio, 2), detalle, [exc.reporte])
     except Exception as exc:
         log.warning("[%s] Falló: %s", nombre, exc)
         return Paso(nombre, ESTADO_FALLIDO, round(time.monotonic() - inicio, 2), f"{type(exc).__name__}: {exc}")
@@ -92,6 +119,26 @@ def _ejecutar(nombre: str, funcion: Callable[[], Any]) -> Paso:
     if isinstance(codigo, int) and codigo != 0:
         return Paso(nombre, ESTADO_FALLIDO, segundos, f"Terminó con código {codigo}.")
     return Paso(nombre, ESTADO_EJECUTADO, segundos)
+
+
+def _contexto() -> Contexto:
+    """Dónde buscan las reglas entre tablas (las rutas de este módulo, que las pruebas cambian)."""
+    cfg = cargar_configuracion()
+    return Contexto(
+        procesados=PROCESSED_DATA_DIR,
+        crudos=RAW_DATA_DIR,
+        excluidas=frozenset(cfg.localidades_excluidas),
+        umbrales=cfg.umbrales,
+    )
+
+
+def _validar_salidas(paso: Paso, salidas: tuple[Path, ...], contexto: Contexto) -> Paso:
+    """Agrega al paso el reporte de cada salida y lo resume en su detalle."""
+    paso.reportes = [validar_archivo(salida, contexto) for salida in salidas]
+    errores = sum(len(r.errores) for r in paso.reportes)
+    if errores:
+        paso.detalle = " ".join(filter(None, [paso.detalle, f"No cumple su contrato: {errores} errores."]))
+    return paso
 
 
 def paso_cartografia(*, forzar: bool = False) -> None:
@@ -134,22 +181,37 @@ def paso_descargas(*, forzar: bool = False) -> dict[str, dict[str, Any]]:
     return resultados
 
 
-def paso_procesamiento(dataset_id: str, nombre_modulo: str, *, forzar: bool = False) -> Paso:
-    """Procesa una fuente si su crudo existe y falta alguna salida (o con ``forzar``)."""
+def paso_procesamiento(
+    dataset_id: str, nombre_modulo: str, *, forzar: bool = False, contexto: Contexto | None = None
+) -> Paso:
+    """Procesa una fuente si su crudo existe y falta alguna salida (o con ``forzar``), y valida sus salidas.
+
+    Las salidas reutilizadas también se validan: pueden venir de otro código o de otra rama.
+    """
     modulo = importlib.import_module(nombre_modulo)
+    contexto = contexto or _contexto()
     nombre = f"procesar {dataset_id}"
+    existen = all(salida.exists() for salida in modulo.SALIDAS)
     if not modulo.ARCHIVO_CRUDO.exists():
-        return Paso(nombre, ESTADO_OMITIDO, detalle=f"Falta el crudo {ruta_relativa(modulo.ARCHIVO_CRUDO)}.")
-    if not forzar and all(salida.exists() for salida in modulo.SALIDAS):
-        return Paso(nombre, ESTADO_REUTILIZADO, detalle="Sus salidas ya existían; `make reprocesar` las regenera.")
+        if not existen:
+            return Paso(nombre, ESTADO_OMITIDO, detalle=f"Falta el crudo {ruta_relativa(modulo.ARCHIVO_CRUDO)}.")
+        paso = Paso(nombre, ESTADO_REUTILIZADO, detalle="Falta el crudo; se usan las salidas que ya existían.")
+        return _validar_salidas(paso, modulo.SALIDAS, contexto)
+    if not forzar and existen:
+        paso = Paso(nombre, ESTADO_REUTILIZADO, detalle="Sus salidas ya existían; `make reprocesar` las regenera.")
+        return _validar_salidas(paso, modulo.SALIDAS, contexto)
     log.info("=== Paso: Procesamiento de %s ===", dataset_id)
-    return _ejecutar(nombre, modulo.main)
+    paso = _ejecutar(nombre, modulo.main)
+    if paso.estado == ESTADO_EJECUTADO:
+        _validar_salidas(paso, modulo.SALIDAS, contexto)
+    return paso
 
 
 def paso_ruteo() -> Paso:
     """Recalcula la tabla final usando solo rutas SAKBÉ en caché (no gasta cuota).
 
-    Se ejecuta siempre para incorporar las rutas obtenidas con ``make rutas``.
+    Se ejecuta siempre para incorporar las rutas obtenidas con ``make rutas``. La tabla solo
+    se guarda si cumple su contrato.
     """
     log.info("=== Paso: Ruteo a establecimientos de salud ===")
 
@@ -160,28 +222,6 @@ def paso_ruteo() -> Paso:
         return proc_ruteo()
 
     return _ejecutar("ruteo", correr)
-
-
-def paso_validacion(ruta: Path | None = None) -> ReporteValidacion | None:
-    """Valida la tabla final; devuelve el reporte o None si la tabla no existe."""
-    archivo = ruta or ARCHIVO_TABLA_FINAL
-    if not archivo.exists():
-        log.warning("No existe la tabla final %s; se omite la validación.", archivo)
-        return None
-
-    log.info("=== Paso: Validación de calidad ===")
-    print("Ejecutando validación de calidad del dataset final...")
-    reporte = validar_archivo_procesado(archivo)
-    if reporte.paso:
-        print(f"Validación: {len(reporte.comprobaciones)} comprobaciones superadas.")
-    else:
-        log.warning(
-            "Validación: %d de %d comprobaciones fallidas (%s).",
-            len(reporte.fallidas),
-            len(reporte.comprobaciones),
-            ", ".join(c.nombre for c in reporte.fallidas),
-        )
-    return reporte
 
 
 # --------------------------------------------------------------------------
@@ -269,10 +309,23 @@ def _advertencias(manifiesto: dict[str, Any]) -> list[str]:
                 f"{salida['ruta']} se generó con el commit {salida['sello']['commit'][:7]}, no con el actual; "
                 "si su código cambió, `make reprocesar` lo regenera."
             )
-    validacion = manifiesto["validacion"]
-    if validacion is not None and not validacion["paso"]:
-        avisos.append(f"La validación tiene {len(validacion['fallidas'])} comprobaciones fallidas.")
+    for tabla in manifiesto["calidad"]["tablas"]:
+        for falla in tabla["errores"]:
+            avisos.append(f"ERROR en {tabla['tabla']} · {falla['nombre']}: {falla['detalle']}")
+        for falla in tabla["advertencias"]:
+            avisos.append(f"{tabla['tabla']} · {falla['nombre']}: {falla['detalle']}")
     return avisos
+
+
+def _resultado(pasos: list[Paso], descargas: dict[str, dict[str, Any]], reportes: list[ReporteValidacion]) -> str:
+    """error si falló algo que invalida los datos; con_advertencias si solo hay advertencias de calidad."""
+    if any(not r.paso for r in reportes):
+        return RESULTADO_ERROR
+    if any(p.estado == ESTADO_FALLIDO and p.nombre not in PASOS_NO_CRITICOS for p in pasos):
+        return RESULTADO_ERROR
+    if any(e["estado"] == ESTADO_FALLIDO for e in descargas.values()):
+        return RESULTADO_ERROR
+    return RESULTADO_ADVERTENCIAS if any(r.advertencias for r in reportes) else RESULTADO_OK
 
 
 def construir_manifiesto(
@@ -283,12 +336,13 @@ def construir_manifiesto(
     git: dict[str, Any],
     descargas: dict[str, dict[str, Any]],
     pasos: list[Paso],
-    validacion: ReporteValidacion | None,
 ) -> dict[str, Any]:
     """Arma el manifiesto de una corrida del pipeline."""
+    reportes = [r for p in pasos for r in p.reportes]
     manifiesto: dict[str, Any] = {
         "proyecto": "Data Health MCD Unison",
         "id_corrida": f"{inicio:%Y%m%dT%H%M%S}",
+        "resultado": _resultado(pasos, descargas, reportes),
         "corrida": {
             "inicio": inicio.isoformat(timespec="seconds"),
             "duracion_segundos": round(segundos, 2),
@@ -307,16 +361,14 @@ def construir_manifiesto(
             "crudos": list(descargas.values()),
             "cache_sakbe": _cache_sakbe(),
         },
-        "pasos": [asdict(p) for p in pasos],
+        "pasos": [p.como_dict() for p in pasos],
         "salidas": _salidas(git.get("commit")),
-        "validacion": None
-        if validacion is None
-        else {
-            "paso": validacion.paso,
-            "comprobaciones": [
-                {"nombre": c.nombre, "paso": c.paso, "detalle": c.detalle} for c in validacion.comprobaciones
-            ],
-            "fallidas": [{"nombre": c.nombre, "detalle": c.detalle} for c in validacion.fallidas],
+        "calidad": {
+            "paso": all(r.paso for r in reportes),
+            "errores": sum(len(r.errores) for r in reportes),
+            "advertencias": sum(len(r.advertencias) for r in reportes),
+            "comprobaciones": sum(len(r.comprobaciones) for r in reportes),
+            "tablas": [r.como_dict() for r in reportes],
         },
     }
     if git.get("commit") is None:
@@ -360,23 +412,34 @@ def run_pipeline(
         print("Etapa de descarga terminada.")
         return None
 
+    contexto = _contexto()
+    por_fuente: dict[str, Paso] = {}
     for dataset_id, nombre_modulo in PROCESAMIENTOS:
-        paso = paso_procesamiento(dataset_id, nombre_modulo, forzar=forzar or reprocesar)
+        if descargas.get(dataset_id, {}).get("estado") == ESTADO_FALLIDO:
+            # Un crudo que no se pudo verificar (por ejemplo, cambió después de descargarse) no se procesa
+            paso = Paso(f"procesar {dataset_id}", ESTADO_OMITIDO, detalle="Su descarga falló; no se procesa.")
+        else:
+            paso = paso_procesamiento(dataset_id, nombre_modulo, forzar=forzar or reprocesar, contexto=contexto)
         log.info("[%s] %s. %s", paso.nombre, paso.estado, paso.detalle)
+        por_fuente[dataset_id] = paso
         pasos.append(paso)
 
-    if all((PROCESSED_DATA_DIR / nombre).exists() for nombre in INSUMOS_RUTEO):
-        pasos.append(paso_ruteo())
-    else:
-        pasos.append(Paso("ruteo", ESTADO_OMITIDO, detalle="Faltan ITER o CLUES procesados."))
-
-    reporte = paso_validacion()
-    if reporte is None:
-        pasos.append(Paso("validacion", ESTADO_OMITIDO, detalle="No existe la tabla final."))
-    else:
+    bloqueos = [i for i in FUENTES_DEL_RUTEO if i in por_fuente and not por_fuente[i].valido]
+    if bloqueos:
         pasos.append(
-            Paso("validacion", ESTADO_EJECUTADO, detalle=f"{len(reporte.fallidas)} de {len(reporte.comprobaciones)} fallidas.")
+            Paso("ruteo", ESTADO_OMITIDO, detalle=f"Depende de {', '.join(bloqueos)}, que falló o no cumple su contrato.")
         )
+    elif all((PROCESSED_DATA_DIR / nombre).exists() for nombre in INSUMOS_RUTEO):
+        ruteo = paso_ruteo()
+        if ruteo.estado == ESTADO_EJECUTADO:
+            _validar_salidas(ruteo, (ARCHIVO_TABLA_FINAL,), contexto)
+        pasos.append(ruteo)
+    else:
+        ruteo = Paso("ruteo", ESTADO_OMITIDO, detalle="Faltan ITER o CLUES procesados.")
+        if ARCHIVO_TABLA_FINAL.exists():
+            ruteo.detalle += " Se valida la tabla final que ya existía."
+            _validar_salidas(ruteo, (ARCHIVO_TABLA_FINAL,), contexto)
+        pasos.append(ruteo)
 
     segundos = time.monotonic() - reloj
     manifiesto = construir_manifiesto(
@@ -386,11 +449,16 @@ def run_pipeline(
         git=git,
         descargas=descargas,
         pasos=pasos,
-        validacion=reporte,
     )
     guardar_manifiesto(manifiesto)
 
-    print(f"Pipeline ejecutado en {segundos:.2f} s.")
+    calidad = manifiesto["calidad"]
+    print(
+        f"Calidad: {len(calidad['tablas'])} tablas, {calidad['comprobaciones']} comprobaciones, "
+        f"{calidad['errores']} errores y {calidad['advertencias']} advertencias."
+    )
+    etiqueta = {RESULTADO_OK: "OK", RESULTADO_ADVERTENCIAS: "OK, con advertencias", RESULTADO_ERROR: "ERROR"}
+    print(f"Pipeline ejecutado en {segundos:.2f} s. Resultado: {etiqueta[manifiesto['resultado']]}.")
     if manifiesto["advertencias"]:
         print("Para revisar:")
         for aviso in manifiesto["advertencias"]:
@@ -441,8 +509,9 @@ def main(argv: list[str] | None = None) -> int:
         paso_cartografia(forzar=args.forzar)
         return 0
 
-    run_pipeline(forzar=args.forzar, solo_descarga=args.solo_descarga, reprocesar=args.reprocesar)
-    return 0
+    manifiesto = run_pipeline(forzar=args.forzar, solo_descarga=args.solo_descarga, reprocesar=args.reprocesar)
+    # Código 1 si algo invalida los datos: así `make data` falla y el CI lo detecta
+    return 1 if manifiesto is not None and manifiesto["resultado"] == RESULTADO_ERROR else 0
 
 
 if __name__ == "__main__":

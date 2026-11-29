@@ -77,14 +77,32 @@ Están en `src/health_data/analisis.py`. Una localidad tiene **acceso comprometi
 
 ## Reglas de calidad
 
-El pipeline las revisa en cada ejecución (`src/health_data/validacion.py`) y guarda el resultado en `data/processed/manifiesto.json`:
+La tabla tiene un contrato (`src/health_data/calidad/contratos.py`, `ESQUEMA_FINAL`). El ruteo la valida antes de
+guardarla: si no lo cumple, no se guarda y queda la versión anterior. El pipeline vuelve a validarla en cada corrida y
+guarda el resultado en `data/processed/manifiesto.json`. `make validar` la revisa en cualquier momento.
 
-- Están las columnas requeridas.
-- locality_id es única.
-- Las coordenadas caen en el rectángulo de Sonora.
-- No hay tiempos negativos en primary_time_min ni en secondary_time_min.
-- Consistencia entre niveles (informativa): cuenta en cuántas localidades el hospital queda más cerca que el centro de salud. Que primary_time_min nunca supere a secondary_time_min lo garantiza el cálculo (paso 6).
-- Cobertura de SAKBÉ: al menos 70 % de las localidades en ok. Hoy: 99.2 %.
+Errores (la tabla no se guarda y el pipeline se detiene):
+
+- Las 34 columnas de este diccionario, con su tipo, y ninguna de más.
+- locality_id es única y con formato de clave de localidad de Sonora.
+- Sin nulos en las columnas de localidad, población, coordenadas, destinos, distancias, tiempos y método.
+- Coordenadas en el rectángulo de Sonora; distancias ≥ 0; tiempos > 0; porcentajes entre 0 y 100; categorías
+  dentro de sus valores.
+- Están todas las localidades de ITER menos las excluidas, ni una más ni una menos.
+- La población de cada localidad es la de ITER.
+- Cada destino existe en CLUES y es del nivel que le toca: primer nivel o consulta externa para el centro de salud;
+  segundo o tercer nivel u hospitalización para el hospital (`src/health_data/niveles.py`).
+- Cobertura de SAKBÉ (localidades en `ok`) de al menos 95 %.
+
+Advertencias (se guarda, pero conviene revisar):
+
+- Cobertura de SAKBÉ debajo de 99 %. Hoy: 99.2 %.
+- Tiempos de más de 6 horas a algún nivel. Hoy: 8 localidades.
+- El hospital queda más cerca que el centro de salud. El cálculo lo evita (paso 6), así que debería ser 0.
+- Localidades aún sin consultar en SAKBÉ (`estimado`).
+
+Los umbrales están en `config/fuentes_health.yaml` (`cobertura_sakbe_minima`, `cobertura_sakbe_aviso`,
+`tiempo_maximo_plausible_min`).
 
 Además, `tests/test_ruteo.py` y `tests/test_analisis.py` prueban el cálculo con datos simulados.
 
