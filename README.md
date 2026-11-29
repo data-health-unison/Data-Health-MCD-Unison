@@ -4,6 +4,45 @@
 
 Proyecto de ciencia de datos para identificar localidades de Sonora con mayores tiempos de traslado por carretera hacia establecimientos de salud de primer y segundo nivel.
 
+## Ruta corta: reproducirlo desde cero
+
+Solo se necesita [Docker](https://docs.docker.com/get-docker/) (con Docker Compose) y conexión a internet. No hace
+falta Python ni tokens de INEGI.
+
+```bash
+git clone https://github.com/data-health-unison/Data-Health-MCD-Unison.git
+cd Data-Health-MCD-Unison
+docker compose build
+docker compose run --rm app python -m health_data.reproducir
+docker compose up app
+```
+
+Después se abre http://localhost:8501 para ver el tablero.
+
+En Linux, si su usuario no tiene UID 1000 (`id -u` lo dice), antes de los comandos de Docker:
+`export HOST_UID=$(id -u) HOST_GID=$(id -g)`. Así el contenedor puede escribir en `data/`. En Mac y Windows no hace falta.
+
+Qué hace cada paso:
+
+1. `docker compose build` construye la imagen con Python 3.12 y las dependencias exactas de `requirements.txt`.
+2. `health_data.reproducir`:
+   - baja el caché de rutas de SAKBÉ publicado en el Release de la versión (unos 5 MB) y verifica su huella;
+   - descarga las fuentes públicas (INEGI, Secretaría de Salud y CONEVAL; unos 110 MB) y verifica las suyas;
+   - corre el pipeline, que procesa, valida cada tabla contra su contrato de calidad y deja la tabla final, el
+     manifiesto y el reporte de calidad en `data/processed/`.
+
+   Tarda unos minutos, según la conexión. Termina con "Resultado: OK, con advertencias" y código 0; si algo no
+   cumple su contrato, termina con código 1 y dice qué.
+3. `docker compose up app` levanta el tablero. `docker compose down` lo detiene.
+
+El resultado esperado: 7,297 localidades y 21,560 personas con acceso comprometido (las cifras de la sección
+[Resultados](#resultados)). Sin Docker, los mismos pasos son `make install` y `make reproducir`.
+
+Las rutas y los tiempos vienen de la **API de Ruteo (SAKBÉ v3.1) del Instituto Nacional de Estadística y
+Geografía (INEGI)**. Son en condiciones óptimas: sin semáforos, tráfico, clima ni paradas, así que el tiempo real
+puede ser mayor. Las condiciones de uso y las aclaraciones del INEGI están en
+[references/condiciones_sakbe.md](references/condiciones_sakbe.md).
+
 ## Objetivo
 
 Para cada localidad de Sonora se busca obtener:
@@ -250,15 +289,17 @@ reproducir la tabla final. No contiene los tokens, solo una huella corta de cada
 
 ```bash
 make respaldo-sakbe                                        # crea data/respaldos/sakbe_cache_<fecha>.sqlite.gz
+make restaurar-sakbe                                       # baja el último respaldo publicado
 make restaurar-sakbe ARCHIVO=~/Downloads/sakbe_cache_<fecha>.sqlite.gz
 ```
 
 - `respaldo-sakbe` registra el respaldo en `catalog/respaldos.csv` (huella del archivo y de su contenido). El
-  archivo se sube a la carpeta compartida del equipo en OneDrive (pídele acceso a David) y el registro se sube
-  a git.
-- `restaurar-sakbe` revisa que el archivo descargado sea un respaldo registrado e intacto antes de colocarlo en
-  `data/interim/`. Si ya hay un caché distinto, no lo reemplaza; con `FORZAR=1` lo reemplaza y guarda una copia
-  del anterior.
+  archivo se publica como archivo del Release de la versión en GitHub, su URL se anota en la columna `url` del
+  registro y el registro se sube a git.
+- `restaurar-sakbe` sin `ARCHIVO` baja el último respaldo publicado; con `ARCHIVO=...` usa uno ya descargado. En
+  los dos casos revisa que sea un respaldo registrado e intacto antes de colocarlo en `data/interim/`. Si ya hay un
+  caché distinto, no lo reemplaza; con `FORZAR=1` lo reemplaza y guarda una copia del anterior.
+- `make reproducir` (o `health_data.reproducir`) lo hace solo si el caché falta, antes de correr el pipeline.
 - `make clean-data` no borra el caché ni los respaldos.
 
 ### Estado actual del ruteo

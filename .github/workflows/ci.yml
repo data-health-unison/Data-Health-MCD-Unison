@@ -80,3 +80,17 @@ jobs:
       - name: Detener el tablero
         if: always()
         run: docker rm -f tablero || true
+
+      # Como en la ruta corta del README: docker compose con la carpeta del proyecto montada. El usuario del
+      # runner no tiene UID 1000, así que se exporta el suyo, como dice el README para Linux.
+      - name: docker compose puede escribir en data/
+        run: |
+          export HOST_UID=$(id -u) HOST_GID=$(id -g)
+          docker compose build
+          docker compose run --rm app python -c "
+          from health_data.config import PROCESSED_DATA_DIR, ensure_directories
+          ensure_directories()
+          (PROCESSED_DATA_DIR / 'prueba_escritura.txt').write_text('ok')
+          print('docker compose escribe en data/ con el usuario', __import__('os').getuid())
+          "
+          test -f data/processed/prueba_escritura.txt

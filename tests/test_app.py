@@ -153,3 +153,25 @@ def test_sin_datos_muestra_bienvenida(tablero) -> None:
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     assert any("Entorno configurado" in i.value for i in at.info)
+
+
+def test_creditos_de_la_api_de_ruteo(tablero) -> None:
+    """Condición de uso 1: el tablero nombra a la API de Ruteo y al INEGI en todas las vistas."""
+    import app as tablero_app
+
+    tablero(_tabla())
+    at = _ejecutar("🗺️ Panorama")
+    assert tablero_app.CREDITO_SAKBE in [c.value for c in at.sidebar.caption]
+    at = _ejecutar("🔍 Metodología y fuentes")
+    assert any("condiciones óptimas" in m.value for m in at.markdown)
+
+
+def test_logos_sakbe_si_existen(tmp_path, monkeypatch) -> None:
+    import app as tablero_app
+
+    monkeypatch.setattr(tablero_app, "_RAIZ", tmp_path)
+    assert tablero_app.logos_sakbe() == []
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "logo_api_ruteo.png").write_bytes(b"png")
+    (tmp_path / "assets" / "logo_inegi.svg").write_text("<svg/>")
+    assert [p.name for p in tablero_app.logos_sakbe()] == ["logo_inegi.svg", "logo_api_ruteo.png"]
