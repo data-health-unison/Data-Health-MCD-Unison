@@ -99,3 +99,91 @@ def test_respaldo_es_gzip_de_sqlite(rutas) -> None:
 def test_registro_real_tiene_el_encabezado() -> None:
     encabezado = respaldo_sakbe.REGISTRO_RESPALDOS.read_text(encoding="utf-8").splitlines()[0]
     assert encabezado.split(",") == respaldo_sakbe.COLUMNAS_RESPALDOS
+
+
+# --------------------------------------------------------------------------
+# Respaldo publicado (por ejemplo, en un Release de GitHub)
+# --------------------------------------------------------------------------
+
+
+class _RespuestaFalsa:
+    def __init__(self, datos: bytes) -> None:
+        self.datos = datos
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return False
+
+    def raise_for_status(self) -> None:
+        pass
+
+    def iter_content(self, chunk_size: int):
+        yield self.datos
+
+
+def _publicar(rutas, monkeypatch, datos: bytes | None = None) -> list[str]:
+    """Respalda, anota la URL en el registro y hace que requests.get devuelva el archivo; devuelve las URLs pedidas."""
+    import csv
+
+    comprimido = _respaldar(rutas)
+    filas = leer_respaldos(rutas["registro"])
+    filas[-1]["url"] = "https://example.org/releases/download/v0.2.0/" + comprimido.name
+    with rutas["registro"].open("w", newline="", encoding="utf-8") as archivo:
+        escritor = csv.DictWriter(archivo, respaldo_sakbe.COLUMNAS_RESPALDOS, lineterminator="\n")
+        escritor.writeheader()
+        escritor.writerows(filas)
+    contenido = comprimido.read_bytes() if datos is None else datos
+    comprimido.unlink()  # Como en un clon nuevo: el archivo no está, solo su registro
+    pedidas: list[str] = []
+    monkeypatch.setattr(
+        respaldo_sakbe.requests, "get", lambda url, **_: pedidas.append(url) or _RespuestaFalsa(contenido)
+    )
+    return pedidas
+
+
+def test_restaura_el_respaldo_publicado(rutas, monkeypatch) -> None:
+    pedidas = _publicar(rutas, monkeypatch)
+    destino = respaldo_sakbe.restaurar_publicado(rutas["destino"], rutas["registro"], destino_dir=rutas["respaldos"])
+    assert resumen_cache(destino) == resumen_cache(rutas["cache"])
+    assert len(pedidas) == 1
+    # Una segunda vez ya no descarga: el archivo está y su huella coincide
+    respaldo_sakbe.restaurar_publicado(rutas["destino"], rutas["registro"], destino_dir=rutas["respaldos"])
+    assert len(pedidas) == 1
+
+
+def test_rechaza_descarga_alterada(rutas, monkeypatch) -> None:
+    _publicar(rutas, monkeypatch, datos=b"no es el respaldo")
+    with pytest.raises(ErrorDeRespaldo, match="huella registrada"):
+        respaldo_sakbe.restaurar_publicado(rutas["destino"], rutas["registro"], destino_dir=rutas["respaldos"])
+    assert not rutas["destino"].exists()
+    assert not list(rutas["respaldos"].glob("*.part"))
+
+
+def test_sin_respaldo_publicado(rutas) -> None:
+    _respaldar(rutas)  # Registrado, pero sin url
+    with pytest.raises(ErrorDeRespaldo, match="No hay ningún respaldo publicado"):
+        respaldo_sakbe.restaurar_publicado(rutas["destino"], rutas["registro"])
+
+
+def test_reproducir_sin_cache_ni_respaldo_termina_en_error(tmp_path, monkeypatch) -> None:
+    from health_data import reproducir
+
+    monkeypatch.setattr(reproducir, "ARCHIVO_CACHE", tmp_path / "no_existe.sqlite")
+
+    def sin_publicado(**_):
+        raise ErrorDeRespaldo("No hay ningún respaldo publicado")
+
+    monkeypatch.setattr(reproducir, "restaurar_publicado", sin_publicado)
+    monkeypatch.setattr(reproducir.pipeline, "main", lambda argv: pytest.fail("No debía correr el pipeline."))
+    assert reproducir.main([]) == 1
+
+
+def test_reproducir_con_cache_corre_el_pipeline(rutas, monkeypatch) -> None:
+    from health_data import reproducir
+
+    monkeypatch.setattr(reproducir, "ARCHIVO_CACHE", rutas["cache"])
+    monkeypatch.setattr(reproducir, "restaurar_publicado", lambda **_: pytest.fail("Ya había caché."))
+    monkeypatch.setattr(reproducir.pipeline, "main", lambda argv: 0)
+    assert reproducir.main([]) == 0

@@ -2,14 +2,15 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
-        docker-build docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
+.PHONY: help install venv reproducir data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+        docker-build docker-reproducir docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
 
 help:
 	@echo "Comandos locales:"
 	@echo "  make install       Crea el entorno e instala dependencias"
+	@echo "  make reproducir    Reproduce todo desde cero: baja el caché de SAKBÉ publicado y corre el pipeline"
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
 	@echo "  make validar       Valida las tablas de data/processed contra sus contratos"
@@ -18,7 +19,7 @@ help:
 	@echo "  make rutas         Consulta SAKBÉ (gasta cuota; reanudable)"
 	@echo "  make download      Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make respaldo-sakbe  Respalda el caché de SAKBÉ en data/respaldos/"
-	@echo "  make restaurar-sakbe Restaura un respaldo (ARCHIVO=ruta/al/respaldo.sqlite.gz)"
+	@echo "  make restaurar-sakbe Restaura el último respaldo publicado (o ARCHIVO=ruta/al/respaldo.sqlite.gz)"
 	@echo "  make app           Levanta el tablero Streamlit"
 	@echo "  make test          Ejecuta las pruebas"
 	@echo "  make lint          Revisa el código con Ruff"
@@ -26,6 +27,7 @@ help:
 	@echo ""
 	@echo "Comandos Docker:"
 	@echo "  make docker-build  Construye la imagen"
+	@echo "  make docker-reproducir Reproduce todo desde cero dentro de Docker"
 	@echo "  make docker-app    Levanta Streamlit"
 	@echo "  make docker-data   Ejecuta el pipeline"
 	@echo "  make docker-reprocesar Ejecuta el pipeline regenerando lo procesado"
@@ -33,7 +35,7 @@ help:
 	@echo "  make docker-rutas  Consulta SAKBÉ"
 	@echo "  make docker-download Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make docker-respaldo-sakbe  Respalda el caché de SAKBÉ"
-	@echo "  make docker-restaurar-sakbe Restaura un respaldo (ARCHIVO=...)"
+	@echo "  make docker-restaurar-sakbe Restaura el último respaldo publicado (o ARCHIVO=...)"
 	@echo "  make docker-test   Ejecuta las pruebas"
 	@echo "  make docker-lint   Revisa el código"
 	@echo "  make docker-shell  Abre una terminal"
@@ -49,6 +51,9 @@ install: venv
 	$(PY) -m pip install --upgrade pip
 	$(PY) -m pip install -r requirements.txt
 	PYTHONPATH=src $(PY) -m health_data.visualization.exportar
+
+reproducir: install
+	PYTHONPATH=src $(PY) -m health_data.reproducir
 
 data: install
 	PYTHONPATH=src $(PY) -m health_data.pipeline
@@ -75,7 +80,7 @@ respaldo-sakbe: install
 	PYTHONPATH=src $(PY) -m health_data.ingestion.respaldo_sakbe respaldar
 
 restaurar-sakbe: install
-	PYTHONPATH=src $(PY) -m health_data.ingestion.respaldo_sakbe restaurar "$(ARCHIVO)" $(if $(FORZAR),--forzar)
+	PYTHONPATH=src $(PY) -m health_data.ingestion.respaldo_sakbe restaurar $(if $(ARCHIVO),"$(ARCHIVO)") $(if $(FORZAR),--forzar)
 
 app: install
 	PYTHONPATH=src $(VENV)/bin/streamlit run app.py
@@ -105,6 +110,9 @@ clean-data:
 docker-build:
 	docker compose build
 
+docker-reproducir:
+	docker compose run --rm app python -m health_data.reproducir
+
 docker-rutas:
 	docker compose run --rm app python -m health_data.processing.ruteo --sakbe
 
@@ -127,7 +135,7 @@ docker-respaldo-sakbe:
 	docker compose run --rm app python -m health_data.ingestion.respaldo_sakbe respaldar
 
 docker-restaurar-sakbe:
-	docker compose run --rm app python -m health_data.ingestion.respaldo_sakbe restaurar "$(ARCHIVO)" $(if $(FORZAR),--forzar)
+	docker compose run --rm app python -m health_data.ingestion.respaldo_sakbe restaurar $(if $(ARCHIVO),"$(ARCHIVO)") $(if $(FORZAR),--forzar)
 
 docker-test:
 	docker compose run --rm app python -m pytest tests/ -v

@@ -11,6 +11,13 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Ruta corta para reproducir el proyecto desde cero con Docker y sin tokens (README):
+  `docker compose run --rm app python -m health_data.reproducir` baja el caché de SAKBÉ publicado, verifica su
+  huella, descarga las fuentes públicas y corre el pipeline. También `make reproducir`.
+- `make restaurar-sakbe` sin `ARCHIVO` baja el último respaldo publicado; `catalog/respaldos.csv` tiene la columna
+  `url`.
+- Créditos de la API de Ruteo y del INEGI en el tablero (barra lateral y Metodología), con sus logotipos cuando estén
+  en `assets/` y la aclaración de que los tiempos son en condiciones óptimas, como piden sus condiciones de uso.
 - Prueba que compara cada diccionario de `references/` con el contrato de su tabla: si una columna se agrega, se
   quita o se renombra en uno y no en el otro, `make test` falla y dice cuál. Cada contrato indica su diccionario.
 - Integración continua con GitHub Actions en cada PR y en cada cambio a `main`: lint, pruebas, construcción de la
@@ -48,6 +55,8 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Cambiado
 
+- `docker compose` corre con el usuario de quien lo usa (`HOST_UID` y `HOST_GID`; por omisión 1000), para que en
+  Linux pueda escribir en `data/` de la carpeta montada. El CI lo prueba.
 - Cobertura de SAKBÉ en la tabla final: error debajo de 95 % y advertencia debajo de 99 % (antes, error debajo de
   70 %). Los umbrales están en `config/fuentes_health.yaml`.
 - La comprobación "hospital más cerca que el centro de salud" pasó a ser una advertencia real (antes siempre

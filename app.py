@@ -28,6 +28,35 @@ NOMBRE_PROYECTO = "Accesibilidad a Servicios de Salud en Sonora"
 PROGRAMA_MCD = "Maestría en Ciencia de Datos"
 SITIO_MCD = "https://mcd.unison.mx/"
 RUTA_LOGO_MCD = _RAIZ / "assets" / "logo_mcd.png"
+# Condición de uso 1 de la API de Ruteo: el sistema hace referencia a la API y al INEGI, con su nombre y sus
+# logotipos. Los logotipos oficiales van en assets/ (ver assets/LOGOS.md); si faltan, se muestra solo el nombre.
+NOMBRES_LOGOS_SAKBE = ("logo_inegi", "logo_api_ruteo")
+CREDITO_SAKBE = "Rutas y tiempos de traslado: API de Ruteo (SAKBÉ v3.1) del Instituto Nacional de Estadística y Geografía (INEGI)."
+ACLARACION_SAKBE = (
+    "Los tiempos consideran transitar en condiciones óptimas, de forma continua, sin semáforos, tráfico, "
+    "inclemencias del clima ni paradas; el tiempo real puede ser mayor."
+)
+CONDICIONES_SAKBE = _RAIZ / "references" / "condiciones_sakbe.md"
+
+
+def logos_sakbe() -> list[Path]:
+    """Logotipos de INEGI y de la API de Ruteo que haya en assets/, en ese orden."""
+    logos = []
+    for nombre in NOMBRES_LOGOS_SAKBE:
+        logo = next((p for ext in ("svg", "png") if (p := _RAIZ / "assets" / f"{nombre}.{ext}").is_file()), None)
+        if logo is not None:
+            logos.append(logo)
+    return logos
+
+
+def creditos_sakbe() -> None:
+    """Crédito de la API de Ruteo y del INEGI, con sus logotipos si están en assets/."""
+    logos = logos_sakbe()
+    if logos:
+        for columna, logo in zip(st.columns(len(logos)), logos):
+            with columna:
+                st.image(str(logo), width=90)
+    st.caption(CREDITO_SAKBE)
 
 PAGINAS = [
     "🗺️ Panorama",
@@ -190,6 +219,7 @@ def barra_lateral(
             municipio_filtro = st.selectbox("Filtrar por municipio", municipios)
 
         st.divider()
+        creditos_sakbe()
         st.caption(
             "Proyecto académico de la Maestría en Ciencia de Datos, Universidad de Sonora."
         )
@@ -463,6 +493,11 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
     - **API de Ruteo SAKBÉ v3.1 (INEGI):** tiempos y distancias por la red carretera para automóvil en condiciones óptimas.
     - **Grado de Accesibilidad a Carretera Pavimentada 2020 (CONEVAL):** movilidad y aislamiento de las localidades.
 
+    ### Sobre la API de Ruteo del INEGI
+    {CREDITO_SAKBE} {ACLARACION_SAKBE} La Red Nacional de Caminos se actualiza cada año (se publica el 15 de
+    diciembre); las rutas de este proyecto se consultaron del 16 al 18 de octubre de 2026. Las condiciones de uso
+    y todas las aclaraciones del INEGI están abajo y en `references/condiciones_sakbe.md`.
+
     ### Alcance y limitaciones
     Este proyecto mide **accesibilidad geográfica potencial en automóvil**. No evalúa:
     - El tiempo dentro del establecimiento (espera y atención), que se analizará en una etapa posterior.
@@ -475,6 +510,10 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
     `config/fuentes_health.yaml` (`localidades_excluidas`).
     """
     )
+
+    if CONDICIONES_SAKBE.exists():
+        with st.expander("Condiciones de uso y aclaraciones de la API de Ruteo (INEGI)"):
+            st.markdown(CONDICIONES_SAKBE.read_text(encoding="utf-8"))
 
     if manifiesto:
         corrida = manifiesto.get("corrida") or {}

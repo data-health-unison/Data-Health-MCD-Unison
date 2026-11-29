@@ -13,12 +13,18 @@ services:
     volumes:
       - .:/project
 
+    # Corre con el usuario de quien lo usa, para poder escribir en data/ de la carpeta montada. En Mac y Windows
+    # da igual; en Linux, si su UID no es 1000: `export HOST_UID=$(id -u) HOST_GID=$(id -g)` antes de docker compose.
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+
     working_dir: /project
 
     environment:
       PYTHONPATH: /project/src
       PYTHONUNBUFFERED: "1"
       PYTHONDONTWRITEBYTECODE: "1"
+      # Con otro usuario, el HOME de la imagen no es suyo; /tmp sí se puede escribir
+      HOME: /tmp
       SAKBE_TOKENS: ${SAKBE_TOKENS:-}
       SAKBE_TOKEN: ${SAKBE_TOKEN:-}
       CARTO_API_KEY: ${CARTO_API_KEY:-}
