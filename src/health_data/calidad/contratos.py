@@ -22,9 +22,11 @@ import pandera.pandas as pa
 from health_data.calidad.base import (
     SEVERIDAD_ADVERTENCIA,
     SEVERIDAD_ERROR,
+    SEVERIDAD_SEGUN_RESULTADO,
     Comprobacion,
     Contexto,
     Contrato,
+    regla,
 )
 from health_data.niveles import es_primer_nivel, es_segundo_nivel
 from health_data.processing.coneval_acc_001 import CATEGORIAS, RENOMBRAR
@@ -119,7 +121,7 @@ def no_mayor(parte: str, total: str) -> pa.Check:
 
 
 def filas_esperadas(esperadas: int, fuente: str, severidad: str = SEVERIDAD_ADVERTENCIA):
-    def regla(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
+    def filas(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
         return Comprobacion(
             "filas_esperadas",
             len(tabla) == esperadas,
@@ -129,14 +131,14 @@ def filas_esperadas(esperadas: int, fuente: str, severidad: str = SEVERIDAD_ADVE
             severidad=severidad,
         )
 
-    regla.__name__ = "filas_esperadas"
-    return regla
+    filas.__doc__ = f"La tabla tiene las {esperadas:,} filas de {fuente}."
+    return regla("filas_esperadas", severidad)(filas)
 
 
 def geometrias(*tipos: str):
     """Geometrías presentes, de los tipos esperados y en el sistema de coordenadas del Marco."""
 
-    def regla(tabla: gpd.GeoDataFrame, _: Contexto) -> Comprobacion:
+    def comprobar(tabla: gpd.GeoDataFrame, _: Contexto) -> Comprobacion:
         problemas = []
         epsg = tabla.crs.to_epsg() if tabla.crs is not None else None
         if epsg != EPSG_MARCO_GEOESTADISTICO:
@@ -153,11 +155,16 @@ def geometrias(*tipos: str):
             "; ".join(problemas) or f"Todas presentes, de tipo {' o '.join(tipos)}, en EPSG:{EPSG_MARCO_GEOESTADISTICO}.",
         )
 
-    regla.__name__ = "geometrias"
-    return regla
+    comprobar.__doc__ = (
+        f"Toda fila tiene geometría de tipo {' o '.join(tipos)}, en el sistema de coordenadas del Marco "
+        f"Geoestadístico (EPSG:{EPSG_MARCO_GEOESTADISTICO})."
+    )
+    return regla("geometrias", SEVERIDAD_ERROR)(comprobar)
 
 
+@regla("geometrias_validas", SEVERIDAD_ADVERTENCIA)
 def geometrias_validas(tabla: gpd.GeoDataFrame, _: Contexto) -> Comprobacion:
+    """Las geometrías son válidas: sin autointersecciones ni otros defectos."""
     invalidas = int((~tabla.geometry.is_valid).sum())
     return Comprobacion(
         "geometrias_validas",
@@ -194,6 +201,7 @@ CONTEOS_ITER = [
 ]
 
 
+@regla("poblacion_total_estatal", SEVERIDAD_ERROR)
 def iter_cuadra_con_total_estatal(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
     """La población de las localidades suma el total estatal que publica el propio ITER."""
     nombre = "poblacion_total_estatal"
@@ -212,6 +220,7 @@ def iter_cuadra_con_total_estatal(tabla: pd.DataFrame, contexto: Contexto) -> Co
     )
 
 
+@regla("nulos_solo_en_confidenciales", SEVERIDAD_ERROR)
 def iter_nulos_solo_sin_dato(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
     """Los conteos solo vienen vacíos en las localidades confidenciales o sin dato."""
     completas = tabla["disponibilidad"].eq("COMPLETA")
@@ -275,6 +284,7 @@ ARCHIVO_CLUES = "salud-001_establecimientos.parquet"
 NIVELES_CLUES = ["PRIMER NIVEL", "SEGUNDO NIVEL", "TERCER NIVEL", "NO APLICA"]
 
 
+@regla("destinos_de_ambos_niveles", SEVERIDAD_ERROR)
 def clues_hay_ambos_niveles(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
     """Hay centros de salud y hospitales: sin alguno, el ruteo no tendría destinos."""
     primer, segundo = int(es_primer_nivel(tabla).sum()), int(es_segundo_nivel(tabla).sum())
@@ -285,6 +295,7 @@ def clues_hay_ambos_niveles(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
     )
 
 
+@regla("coordenadas_invalidas", SEVERIDAD_ADVERTENCIA)
 def clues_coordenadas_invalidas(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
     """Los establecimientos sin coordenada válida no entran al ruteo."""
     sin = int((tabla["latitud"].isna() | tabla["longitud"].isna()).sum())
@@ -410,6 +421,7 @@ METODOS = ["sakbe", "coneval", "estimado"]
 ESTADOS_RUTEO = ["ok", "parcial", "sin_ruta", "estimado"]
 
 
+@regla("localidades_completas", SEVERIDAD_ERROR)
 def final_tiene_todas_las_localidades(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
     """Las localidades de la tabla final son las de ITER menos las excluidas, ni una más ni una menos."""
     nombre = "localidades_completas"
@@ -436,6 +448,7 @@ def final_tiene_todas_las_localidades(tabla: pd.DataFrame, contexto: Contexto) -
     )
 
 
+@regla("poblacion_igual_a_iter", SEVERIDAD_ERROR)
 def final_poblacion_igual_a_iter(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
     """La población de cada localidad es la de ITER."""
     nombre = "poblacion_igual_a_iter"
@@ -454,6 +467,7 @@ def final_poblacion_igual_a_iter(tabla: pd.DataFrame, contexto: Contexto) -> Com
     )
 
 
+@regla("destinos_validos", SEVERIDAD_ERROR)
 def final_destinos_validos(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
     """Cada destino existe en CLUES y es del nivel que le toca (según niveles.py)."""
     nombre = "destinos_validos"
@@ -474,8 +488,9 @@ def final_destinos_validos(tabla: pd.DataFrame, contexto: Contexto) -> Comprobac
     )
 
 
+@regla("cobertura_ruteo_sakbe", SEVERIDAD_SEGUN_RESULTADO)
 def final_cobertura_sakbe(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
-    """Proporción de localidades con los dos niveles medidos con SAKBÉ."""
+    """Casi todas las localidades tienen los dos niveles medidos con SAKBÉ: advertencia debajo de `cobertura_sakbe_aviso` y error debajo de `cobertura_sakbe_minima`."""
     minima, aviso = contexto.umbrales.cobertura_sakbe_minima, contexto.umbrales.cobertura_sakbe_aviso
     cobertura = float(tabla["routing_status"].eq("ok").mean())
     severidad = SEVERIDAD_ERROR if cobertura < minima else SEVERIDAD_ADVERTENCIA
@@ -490,7 +505,9 @@ def final_cobertura_sakbe(tabla: pd.DataFrame, contexto: Contexto) -> Comprobaci
     )
 
 
+@regla("tiempos_plausibles", SEVERIDAD_ADVERTENCIA)
 def final_tiempos_plausibles(tabla: pd.DataFrame, contexto: Contexto) -> Comprobacion:
+    """Ningún tiempo de traslado pasa de `tiempo_maximo_plausible_min`; si pasa, conviene revisar que sea real."""
     maximo = contexto.umbrales.tiempo_maximo_plausible_min
     largos = tabla[(tabla["primary_time_min"] > maximo) | (tabla["secondary_time_min"] > maximo)]
     return Comprobacion(
@@ -505,8 +522,9 @@ def final_tiempos_plausibles(tabla: pd.DataFrame, contexto: Contexto) -> Comprob
     )
 
 
+@regla("hospital_mas_cerca_que_centro_de_salud", SEVERIDAD_ADVERTENCIA)
 def final_hospital_mas_cerca(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
-    """El hospital más cercano no debería estar más cerca que el centro de salud más cercano."""
+    """El hospital más cercano no queda más cerca que el centro de salud más cercano (el cálculo lo evita)."""
     casos = int((tabla["secondary_time_min"] < tabla["primary_time_min"] - 1).sum())
     return Comprobacion(
         "hospital_mas_cerca_que_centro_de_salud",
@@ -520,8 +538,9 @@ def final_hospital_mas_cerca(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
     )
 
 
+@regla("localidades_sin_consultar", SEVERIDAD_ADVERTENCIA)
 def final_sin_estimadas(tabla: pd.DataFrame, _: Contexto) -> Comprobacion:
-    """Localidades que aún no se consultan en SAKBÉ."""
+    """Todas las localidades se consultaron en SAKBÉ (ninguna queda como `estimado`)."""
     n = int(tabla["routing_status"].eq("estimado").sum())
     return Comprobacion(
         "localidades_sin_consultar",

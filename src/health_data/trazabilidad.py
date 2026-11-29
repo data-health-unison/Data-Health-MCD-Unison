@@ -96,6 +96,19 @@ def leer_sello(ruta: Path) -> dict[str, Any] | None:
     return json.loads(metadatos[CLAVE_SELLO])
 
 
+def huella_datos(ruta: Path) -> str:
+    """Huella del contenido de un parquet (columnas, tipos y valores), sin sus metadatos.
+
+    La huella del archivo cambia en cada corrida porque el sello guarda la fecha; esta no, mientras
+    los datos sean los mismos. Sirve para saber si una tabla regenerada cambió de verdad.
+    """
+    tabla = pd.read_parquet(ruta)
+    contenido = hashlib.sha256()
+    contenido.update(json.dumps([[c, str(t)] for c, t in tabla.dtypes.items()]).encode("utf-8"))
+    contenido.update(pd.util.hash_pandas_object(tabla, index=False).to_numpy().tobytes())
+    return "sha256:" + contenido.hexdigest()
+
+
 def describir_archivo(ruta: Path, raiz: Path | None = None) -> dict[str, Any]:
     """Huella, tamaño y, si es parquet, filas, columnas y sello del archivo."""
     descripcion: dict[str, Any] = {
@@ -109,6 +122,7 @@ def describir_archivo(ruta: Path, raiz: Path | None = None) -> dict[str, Any]:
             descripcion["filas"] = metadatos.num_rows
             descripcion["columnas"] = metadatos.num_columns
             descripcion["sello"] = leer_sello(ruta)
+            descripcion["huella_datos"] = huella_datos(ruta)
         except Exception as exc:  # Un parquet dañado no debe impedir describir los demás
             descripcion["error"] = f"No se pudo leer como Parquet: {exc}"
     return descripcion

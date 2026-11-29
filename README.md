@@ -122,7 +122,16 @@ tenga todas las localidades de ITER o que la población de ITER sume el total es
 
 Las salidas reutilizadas también se validan, porque pueden venir de otro código o de otra rama. `make validar`
 revisa todas las tablas sin correr el pipeline. Si un cambio agrega, quita o renombra una columna, su contrato
-se actualiza en el mismo PR.
+se actualiza en el mismo PR. Todas las reglas, generadas desde los contratos, están en
+[references/reglas_de_calidad.md](references/reglas_de_calidad.md).
+
+### Reporte de calidad
+
+Cada corrida deja un reporte legible en `data/processed/reportes/ultimo.md` (y una copia con la fecha). Incluye
+el resultado y un semáforo por tabla, las cifras clave, cada error y advertencia con lo que revisa su regla, y
+**qué cambió** contra la corrida anterior y contra la última versión publicada (tablas con otro contenido,
+fallas nuevas o resueltas y cifras). El tablero lo muestra en *Metodología y fuentes*. El de cada versión
+publicada queda en `reports/calidad/`.
 
 ### Descargar una sola fuente
 

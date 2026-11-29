@@ -321,3 +321,15 @@ def test_reprocesar_no_descarga(entorno, monkeypatch) -> None:
     manifiesto = pipeline.run_pipeline(reprocesar=True)
     assert recibidos == {"descargas": {"forzar": False}, "procesar": True}
     assert manifiesto["corrida"]["argumentos"] == {"forzar": False, "reprocesar": True}
+
+
+def test_cada_corrida_deja_su_reporte(entorno, monkeypatch) -> None:
+    monkeypatch.setattr(pipeline, "paso_ruteo", _ruteo_falso([]))
+    _guardar_final(sinteticos.final())
+    manifiesto = pipeline.run_pipeline()
+    reportes = entorno / "processed" / "reportes"
+    assert (reportes / f"{manifiesto['id_corrida']}.md").exists()
+    texto = (reportes / "ultimo.md").read_text(encoding="utf-8")
+    assert "✅ OK" in texto and "| Población analizada | 350 |" in texto and "| Población con acceso comprometido | 0 |" in texto
+    # Los reportes no cuentan como salidas de datos
+    assert not any("/reportes/" in s["ruta"] for s in manifiesto["salidas"])

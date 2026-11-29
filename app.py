@@ -516,6 +516,10 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
                 hide_index=True,
                 use_container_width=True,
             )
+        reporte = config.ARCHIVO_MANIFIESTO.parent / "reportes" / "ultimo.md"
+        if reporte.exists():
+            with st.expander("Reporte de calidad completo"):
+                st.markdown(reporte.read_text(encoding="utf-8"))
         st.subheader("Manifiesto de ejecución")
         st.json(manifiesto, expanded=False)
 

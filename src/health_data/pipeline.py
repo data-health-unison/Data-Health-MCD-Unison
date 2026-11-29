@@ -27,8 +27,15 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import pandas as pd
+
 from health_data import __version__
-from health_data.calidad import Contexto, ErrorDeCalidad, ReporteValidacion, validar_archivo
+from health_data.calidad import (
+    Contexto,
+    ErrorDeCalidad,
+    ReporteValidacion,
+    validar_archivo,
+)
 from health_data.config import (
     ARCHIVO_MANIFIESTO,
     ARCHIVO_TABLA_FINAL,
@@ -41,6 +48,7 @@ from health_data.config import (
 )
 from health_data.ingestion.descarga import descargar_dataset, fuentes_descargables
 from health_data.processing import cartografia
+from health_data.reporte_calidad import escribir as escribir_reporte
 from health_data.trazabilidad import describir_archivo, estado_git, ruta_relativa
 
 log = logging.getLogger("health_data.pipeline")
@@ -261,11 +269,14 @@ def _cache_sakbe() -> dict[str, Any] | None:
 
 
 def _salidas(commit: str | None) -> list[dict[str, Any]]:
-    """Archivos de data/processed (sin los manifiestos), con el commit que generó cada uno."""
-    historial = ARCHIVO_MANIFIESTO.parent / "manifiestos"
+    """Archivos de data/processed (sin manifiestos ni reportes), con el commit que generó cada uno."""
+    propios = (ARCHIVO_MANIFIESTO.parent / "manifiestos", ARCHIVO_MANIFIESTO.parent / "reportes")
     archivos = sorted(
         p for p in PROCESSED_DATA_DIR.rglob("*")
-        if p.is_file() and p.name != ".gitkeep" and p != ARCHIVO_MANIFIESTO and historial not in p.parents
+        if p.is_file()
+        and p.name != ".gitkeep"
+        and p != ARCHIVO_MANIFIESTO
+        and not any(carpeta in p.parents for carpeta in propios)
     )
     salidas = []
     for archivo in archivos:
@@ -275,6 +286,24 @@ def _salidas(commit: str | None) -> list[dict[str, Any]]:
             descripcion["al_dia"] = None if commit is None or sello is None else sello["commit"] == commit
         salidas.append(descripcion)
     return salidas
+
+
+def _cifras(reportes: list[ReporteValidacion]) -> dict[str, Any] | None:
+    """Cifras clave de la tabla final, si cumple su contrato (para comparar corridas y versiones)."""
+    final = next((r for r in reportes if r.nombre_dataset == ARCHIVO_TABLA_FINAL.name), None)
+    if final is None or not final.paso or not ARCHIVO_TABLA_FINAL.exists():
+        return None
+    from health_data.analisis import resumen_estatal
+
+    resumen = resumen_estatal(pd.read_parquet(ARCHIVO_TABLA_FINAL))
+    return {
+        "localidades": resumen["localidades"],
+        "poblacion": resumen["poblacion"],
+        "localidades_con_acceso_comprometido": resumen["localidades_comprometidas"],
+        "poblacion_con_acceso_comprometido": resumen["poblacion_comprometida"],
+        "pct_poblacion_con_acceso_comprometido": round(resumen["pct_poblacion_comprometida"], 2),
+        "pct_localidades_con_ruta_sakbe": round(resumen["pct_localidades_sakbe"], 2),
+    }
 
 
 def _advertencias(manifiesto: dict[str, Any]) -> list[str]:
@@ -370,6 +399,7 @@ def construir_manifiesto(
             "comprobaciones": sum(len(r.comprobaciones) for r in reportes),
             "tablas": [r.como_dict() for r in reportes],
         },
+        "cifras": _cifras(reportes),
     }
     if git.get("commit") is None:
         manifiesto["corrida"]["motivo_sin_commit"] = git.get("motivo")
@@ -451,6 +481,12 @@ def run_pipeline(
         pasos=pasos,
     )
     guardar_manifiesto(manifiesto)
+    reporte = escribir_reporte(
+        manifiesto,
+        ARCHIVO_MANIFIESTO.parent / "reportes",
+        ARCHIVO_MANIFIESTO.parent / "manifiestos",
+        PROJECT_ROOT / "reports" / "manifiestos",
+    )
 
     calidad = manifiesto["calidad"]
     print(
@@ -459,6 +495,7 @@ def run_pipeline(
     )
     etiqueta = {RESULTADO_OK: "OK", RESULTADO_ADVERTENCIAS: "OK, con advertencias", RESULTADO_ERROR: "ERROR"}
     print(f"Pipeline ejecutado en {segundos:.2f} s. Resultado: {etiqueta[manifiesto['resultado']]}.")
+    print(f"Reporte de calidad: {ruta_relativa(reporte, PROJECT_ROOT)}")
     if manifiesto["advertencias"]:
         print("Para revisar:")
         for aviso in manifiesto["advertencias"]:

@@ -20,6 +20,14 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
   con código 1 si algo invalida los datos. El manifiesto registra el resultado de la corrida (`ok`,
   `con_advertencias` o `error`) y los reportes de calidad de cada tabla.
 - `make validar`: revisa las tablas de `data/processed` contra sus contratos sin correr el pipeline.
+- Reporte de calidad legible de cada corrida (`data/processed/reportes/ultimo.md`), con resultado, semáforo por
+  tabla, cifras clave, errores y advertencias con lo que revisa cada regla, y qué cambió contra la corrida anterior
+  y contra la última versión publicada. El tablero lo muestra y el de cada versión se guarda en `reports/calidad/`.
+  `make reporte` lo regenera.
+- `references/reglas_de_calidad.md`, generado desde los contratos (`make docs-calidad`); una prueba falla si no está
+  al día.
+- El manifiesto registra las cifras clave de la tabla final y la huella de los datos de cada parquet (no cambia por
+  los metadatos del sello, como la huella del archivo).
 - Manifiesto por corrida: versión, commit y cambios sin commit; huella de cada crudo y del caché de SAKBÉ;
   estado de cada paso (ejecutado, reutilizado, omitido o fallido); huella, filas y columnas de cada archivo de
   `data/processed`, y todas las comprobaciones de la validación. Se guarda un historial en

@@ -2,7 +2,7 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv data reprocesar validar rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+.PHONY: help install venv data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
         docker-build docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
@@ -13,6 +13,8 @@ help:
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
 	@echo "  make validar       Valida las tablas de data/processed contra sus contratos"
+	@echo "  make reporte       Regenera el reporte de calidad de la última corrida"
+	@echo "  make docs-calidad  Regenera references/reglas_de_calidad.md desde los contratos"
 	@echo "  make rutas         Consulta SAKBÉ (gasta cuota; reanudable)"
 	@echo "  make download      Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make respaldo-sakbe  Respalda el caché de SAKBÉ en data/respaldos/"
@@ -56,6 +58,12 @@ reprocesar: install
 
 validar: install
 	PYTHONPATH=src $(PY) -m health_data.validacion
+
+reporte: install
+	PYTHONPATH=src $(PY) -m health_data.reporte_calidad
+
+docs-calidad: install
+	PYTHONPATH=src $(PY) -m health_data.calidad.documentar
 
 rutas: install
 	PYTHONPATH=src $(PY) -m health_data.processing.ruteo --sakbe

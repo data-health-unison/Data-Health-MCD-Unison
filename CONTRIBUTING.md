@@ -53,7 +53,9 @@ Todo cambio entra a `main` por pull request; nadie sube commits directo a `main`
 2. El título sigue el formato de los commits: `feat: candidatos de respaldo cuando SAKBÉ no ubica a un
    establecimiento`.
 3. Si el cambio agrega, quita o renombra una columna de una tabla de `data/processed`, o cambia sus valores
-   válidos, su contrato en `src/health_data/calidad/contratos.py` se actualiza en el mismo PR.
+   válidos, su contrato en `src/health_data/calidad/contratos.py` se actualiza en el mismo PR, y se regenera
+   `references/reglas_de_calidad.md` con `make docs-calidad` (una prueba falla si no está al día). Si el cambio
+   toca datos, conviene pegar en la descripción la sección "Qué cambió" de `data/processed/reportes/ultimo.md`.
 4. La descripción dice qué cambia, por qué y cómo se probó. Si el cambio mueve resultados (cifras del README,
    tabla final, figuras), se anotan las cifras antes y después.
 5. El PR agrega su línea en la sección **Sin publicar** de [CHANGELOG.md](CHANGELOG.md), en el apartado que le
@@ -125,6 +127,9 @@ En cada hito (entregas del curso, presentaciones) y siempre que cambien las cifr
      registren ese commit sin cambios pendientes, y el manifiesto se copia a git:
      `cp data/processed/manifiesto.json reports/manifiestos/vX.Y.Z.json`. Así las cifras de la versión quedan
      ligadas a las huellas exactas de sus entradas y salidas.
+   - Su reporte de calidad también va a git, como constancia legible de la versión:
+     `cp data/processed/reportes/ultimo.md reports/calidad/vX.Y.Z.md`. Desde entonces, el reporte de cada corrida
+     se compara contra esta versión.
    - Si el caché de SAKBÉ cambió desde el último respaldo (el manifiesto lo avisa), `make respaldo-sakbe` y
      subir el archivo a la carpeta compartida.
 2. Se abre el PR, se revisa y se fusiona como cualquier otro.

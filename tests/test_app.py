@@ -138,11 +138,14 @@ def test_metodologia_muestra_la_corrida(tablero) -> None:
         },
     }
     (ruta.parent / "manifiesto.json").write_text(json.dumps(manifiesto), encoding="utf-8")
+    (ruta.parent / "reportes").mkdir()
+    (ruta.parent / "reportes" / "ultimo.md").write_text("# Reporte de calidad de datos\n\nTodo en orden.", encoding="utf-8")
     at = _ejecutar("🔍 Metodología y fuentes")
     assert not at.exception, [e.value for e in at.exception]
     assert any("commit `abcdef1`" in c.value for c in at.caption)
     assert any("respaldo" in w.value for w in at.warning)
     assert any("1 tablas y 3 comprobaciones" in s.value for s in at.success)
+    assert any(e.label == "Reporte de calidad completo" for e in at.expander)
 
 
 def test_sin_datos_muestra_bienvenida(tablero) -> None:
