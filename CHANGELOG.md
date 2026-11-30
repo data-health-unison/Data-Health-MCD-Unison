@@ -14,6 +14,8 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Dirección del tablero en línea en el README:
   <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app>. Muestra los datos de la 0.3.0, bajados
   del Release.
+- Documento del ciclo de vida de MLOps (`docs/mlops.md`): el estado de cada etapa con sus evidencias en código,
+  resultados versionados, corridas del CI y PRs. No cambia código, datos ni cifras.
 
 ## [0.3.0] - 2026-11-29
 
