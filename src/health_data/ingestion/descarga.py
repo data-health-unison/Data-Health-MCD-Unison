@@ -7,6 +7,8 @@
   y references/fuentes_descargadas.md describe la última descarga de cada fuente.
 - Un archivo que ya existe no se vuelve a descargar; si su huella no es la registrada,
   se detiene en vez de usarlo.
+- Con ``--forzar``, el crudo anterior solo se sustituye por una descarga completa y válida:
+  si la red falla o el servidor entrega algo inválido, se conserva.
 
 Uso: ``make download FUENTE=SALUD-001`` para una fuente, o ``make data`` para todas.
 Se descargan las fuentes aprobadas en catalog/datasets.csv; el enlace, el archivo y su
@@ -366,8 +368,11 @@ def descargar_dataset(
                                     f"[{dataset_id}] Límite de tiempo excedido ({max_segundos:.0f} s)."
                                 )
 
+                # Se valida lo descargado antes de tocar el crudo: con --forzar, el archivo anterior
+                # solo se sustituye por una descarga completa y válida.
+                formato = destino.suffix.lstrip(".")
+                validar(parcial, formato, dataset_id=dataset_id, tamano_minimo=tamano_minimo)
                 parcial.replace(destino)
-                validar(destino, dataset_id=dataset_id, tamano_minimo=tamano_minimo)
                 checksum, registrada = _registrar_si_es_nueva(dataset_id, url, destino)
 
                 segundos = time.monotonic() - inicio
@@ -387,23 +392,25 @@ def descargar_dataset(
                     registrada=registrada,
                 )
 
-            except ContenidoInvalido:
+            except ContenidoInvalido as exc:
+                # Lo descargado no sirve: se descarta sin tocar el crudo que ya hubiera.
+                parcial.unlink(missing_ok=True)
                 if destino.exists():
-                    destino.unlink(missing_ok=True)
+                    raise ContenidoInvalido(f"{exc} Se conservó el archivo anterior: {destino.name}.") from exc
                 raise
 
             except (requests.RequestException, TimeoutError, ErrorDeDescarga) as exc:
+                # El .part se conserva para reanudar; el crudo que ya hubiera no se toca.
                 ultimo_error = exc
                 log.warning(
                     "[%s] Falló intento %s/%s: %s", dataset_id, intento, REINTENTOS, exc
                 )
                 if intento < REINTENTOS:
                     time.sleep(2**intento)
-                if destino.exists():
-                    destino.unlink(missing_ok=True)
 
+    conservado = f" Se conservó el archivo anterior: {destino.name}." if destino.exists() else ""
     raise ErrorDeDescarga(
-        f"[{dataset_id}] No se pudo descargar tras {REINTENTOS} intentos: {ultimo_error}"
+        f"[{dataset_id}] No se pudo descargar tras {REINTENTOS} intentos: {ultimo_error}.{conservado}"
     )
 
 

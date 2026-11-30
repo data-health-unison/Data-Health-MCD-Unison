@@ -218,6 +218,58 @@ def test_reintenta_sin_conexion(raw: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert not (raw / "prueba.xlsx").exists()
 
 
+@pytest.fixture
+def crudo_bueno(raw: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> bytes:
+    """Un crudo ya descargado y registrado, como el que se quiere volver a bajar con --forzar."""
+    datos = contenido(escribir_libro, tmp_path)
+    servir(monkeypatch, datos=datos)
+    descargar()
+    return datos
+
+
+def test_forzar_sin_conexion_conserva_el_crudo(raw: Path, monkeypatch: pytest.MonkeyPatch, crudo_bueno: bytes) -> None:
+    """Si la red falla con --forzar, el crudo anterior sigue intacto y el error lo dice."""
+    servir(monkeypatch, error=requests.ConnectionError("Sin conexión."))
+    with pytest.raises(ErrorDeDescarga, match="Se conservó el archivo anterior"):
+        descargar(forzar=True)
+    assert (raw / "prueba.xlsx").read_bytes() == crudo_bueno
+    assert len(descarga.leer_registro()) == 1
+
+
+def test_forzar_con_pagina_de_error_conserva_el_crudo(
+    raw: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, crudo_bueno: bytes
+) -> None:
+    """Una página de error con --forzar no sustituye al crudo, no deja .part ni entra al registro."""
+    servir(monkeypatch, datos=contenido(escribir_pagina, tmp_path))
+    with pytest.raises(ArchivoInvalido, match="Se conservó el archivo anterior"):
+        descargar(forzar=True)
+    assert (raw / "prueba.xlsx").read_bytes() == crudo_bueno
+    assert not (raw / "prueba.xlsx.part").exists()
+    assert len(descarga.leer_registro()) == 1
+
+
+def test_forzar_con_edicion_nueva_la_sustituye(
+    raw: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, crudo_bueno: bytes
+) -> None:
+    """Una descarga completa y válida con --forzar sí sustituye al crudo y se registra."""
+    ruta = tmp_path / "_nueva"
+    with zipfile.ZipFile(ruta, "w") as libro:
+        libro.writestr("[Content_Types].xml", "<Types/>")
+        libro.writestr("xl/workbook.xml", "<workbook edicion='nueva'/>" * 100)
+    nueva = ruta.read_bytes()
+    servir(monkeypatch, datos=nueva)
+    res = descargar(forzar=True)
+    assert res.registrada and not res.reutilizado
+    assert (raw / "prueba.xlsx").read_bytes() == nueva
+    assert [f["huella"] for f in descarga.leer_registro()] == [huella_de(crudo_bueno, tmp_path), res.checksum]
+
+
+def huella_de(datos: bytes, tmp_path: Path) -> str:
+    ruta = tmp_path / "_huella"
+    ruta.write_bytes(datos)
+    return huella(ruta)
+
+
 def test_no_repite_descarga_igual(raw: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """Una descarga idéntica (como en un clon nuevo) no agrega fila ni toca la descripción."""
     datos = contenido(escribir_libro, tmp_path)
