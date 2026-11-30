@@ -35,10 +35,10 @@
   "huella_datos": "sha256:e8ce01f34e4e38d3a906aebfb8534db90442d5c1e49f92310c1ce38cd6005f1a",
   "error_absoluto_medio_min": 9.413295809382266,
   "acierto_umbral": 0.9525416931252297,
-  "version_proyecto": "0.2.0",
-  "commit": "e078a9bd410585806d575f8657b25226a71c343b",
-  "cambios_sin_commit": true,
-  "entrenado_en": "2026-11-29T16:06:42-07:00",
-  "run_id": "0c5bda98d2df4f3a9cc92c5b4c517c45",
-  "version_en_registro": 3
+  "version_proyecto": "0.3.0",
+  "commit": "b46c3a634ad9d9bd4e220309897afec432af6562",
+  "cambios_sin_commit": false,
+  "entrenado_en": "2026-11-29T18:52:05-07:00",
+  "run_id": "c71e3f7f11d746baa852439c098ac0eb",
+  "version_en_registro": 4
 }

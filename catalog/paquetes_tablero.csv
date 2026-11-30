@@ -1,1 +1,2 @@
 id_paquete,version,fecha,archivo,huella_archivo,archivos,url,notas
+TABLERO_v0.3.0,0.3.0,2026-11-29T18:54:25-07:00,tablero_v0.3.0.tar.gz,sha256:7379fcc789d33c9c7ba606465026aac09d736c5163fd54bd208a278985d142f0,8,https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/download/v0.3.0/tablero_v0.3.0.tar.gz,
