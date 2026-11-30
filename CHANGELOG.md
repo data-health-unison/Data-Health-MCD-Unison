@@ -17,6 +17,12 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Documento del ciclo de vida de MLOps (`docs/mlops.md`): el estado de cada etapa con sus evidencias en código,
   resultados versionados, corridas del CI y PRs. No cambia código, datos ni cifras.
 
+### Corregido
+
+- Volver a descargar una fuente con `--forzar` (`python -m health_data.ingestion.descarga` o
+  `python -m health_data.pipeline`) ya no pierde el crudo bueno: lo descargado se valida antes de sustituirlo, y si
+  la red falla o el servidor entrega una página de error, el crudo anterior se conserva. Antes se borraba.
+
 ## [0.3.0] - 2026-11-29
 
 El proyecto agrega su modelo de machine learning y lo lleva a producción. El modelo estima el tiempo de traslado
