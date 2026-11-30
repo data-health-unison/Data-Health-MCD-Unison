@@ -280,6 +280,24 @@ Con el ruteo completo (18 de octubre de 2026). Una localidad tiene **acceso comp
 60 min de un centro de salud o a más de 120 min de un hospital; los umbrales están en
 `config/fuentes_health.yaml`.
 
+**Por qué esos umbrales.**
+
+- **120 min al hospital.** Coincide con el estándar de 2 horas de la
+  [Lancet Commission on Global Surgery](https://doi.org/10.1016/S0140-6736(15)60160-X) (Meara et al., 2015): la
+  proporción de la población que llega en 2 horas a un hospital que hace cesárea, laparotomía y tratamiento de
+  fractura expuesta. Ese indicador ya se calculó para México
+  ([Pérez-Soto et al., 2023](https://doi.org/10.9745/GHSP-D-21-00745)). Aquí cuenta cualquier establecimiento
+  operativo de segundo nivel, sin revisar qué procedimientos hace, así que el umbral coincide con el estándar pero
+  no es el mismo indicador. Se prefirió un umbral estricto porque quien necesita un hospital suele llegar en una
+  condición en la que cada minuto cuenta: una hemorragia posparto puede matar en menos de 2 horas
+  ([UNFPA](https://www.unfpa.org/resources/setting-standards-emergency-obstetric-and-newborn-care)).
+- **60 min al centro de salud.** Es el corte más usado en la literatura de accesibilidad; por ejemplo,
+  [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) mide quién llega en una hora a un
+  establecimiento de salud con transporte motorizado. No encontramos una norma oficial mexicana que fije un tiempo
+  máximo al primer nivel, así que este umbral es una convención.
+
+En el tablero los dos umbrales se pueden mover, y el último punto de abajo muestra cuánto cambia el resultado.
+
 - **21,560 personas (0.73 % del estado) en 882 localidades tienen acceso comprometido**, en 53 de los 72
   municipios.
 - **La brecha está en el hospital.** El 99.46 % de la población vive a 30 min o menos de un centro de salud,

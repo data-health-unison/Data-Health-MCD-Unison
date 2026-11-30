@@ -608,8 +608,8 @@ def vista_metodologia(tabla: pd.DataFrame, cfg: config.Configuracion, manifiesto
     La columna *Origen* de las tablas indica, por nivel, si el tiempo viene de **SAKBÉ**, de **CONEVAL** o de la **estimación**.
 
     ### Umbrales del proyecto
-    - **1er nivel:** más de {u.tiempo_critico_min} min a un centro de salud.
-    - **2do nivel:** más de {u.tiempo_critico_segundo_nivel_min} min a un hospital. Se eligió un umbral estricto porque quien necesita un hospital suele llegar en una condición en la que cada minuto cuenta.
+    - **1er nivel:** más de {u.tiempo_critico_min} min a un centro de salud. Una hora es el corte más usado en la literatura de accesibilidad ([Weiss et al., 2020](https://doi.org/10.1038/s41591-020-1059-1)); no hay una norma oficial mexicana que fije un tiempo máximo al primer nivel, así que es una convención.
+    - **2do nivel:** más de {u.tiempo_critico_segundo_nivel_min} min a un hospital. Coincide con el estándar de 2 horas de la [Lancet Commission on Global Surgery](https://doi.org/10.1016/S0140-6736(15)60160-X) (2015), que ya se calculó para México ([Pérez-Soto et al., 2023](https://doi.org/10.9745/GHSP-D-21-00745)); ese estándar cuenta solo hospitales que hacen cesárea, laparotomía y tratamiento de fractura expuesta, y aquí cuenta cualquiera de segundo nivel. Se eligió un umbral estricto porque quien necesita un hospital suele llegar en una condición en la que cada minuto cuenta.
 
     ### Fuentes de información
     - **ITER 2020 (INEGI):** población y características de las localidades (edad, discapacidad, afiliación, lengua indígena, viviendas sin vehículo).
