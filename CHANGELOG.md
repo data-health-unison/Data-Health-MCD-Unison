@@ -9,6 +9,12 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Agregado
+
+- Dirección del tablero en línea en el README:
+  <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app>. Muestra los datos de la 0.3.0, bajados
+  del Release.
+
 ## [0.3.0] - 2026-11-29
 
 El proyecto agrega su modelo de machine learning y lo lleva a producción. El modelo estima el tiempo de traslado

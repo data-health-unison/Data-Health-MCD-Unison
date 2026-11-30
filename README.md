@@ -4,6 +4,8 @@
 
 Proyecto de ciencia de datos para identificar localidades de Sonora con mayores tiempos de traslado por carretera hacia establecimientos de salud de primer y segundo nivel.
 
+**Tablero en línea:** <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app> (datos de la última versión publicada).
+
 ## Ruta corta: reproducirlo desde cero
 
 Solo se necesita [Docker](https://docs.docker.com/get-docker/) (con Docker Compose) y conexión a internet. No hace
@@ -45,8 +47,9 @@ puede ser mayor. Las condiciones de uso y las aclaraciones del INEGI están en
 
 ## Tablero en línea
 
-El tablero está desplegado en Streamlit Community Cloud: **(URL pendiente)**. Se redespliega solo con cada cambio a
-`main`, y muestra los datos de la última versión publicada: al arrancar baja el paquete de datos del Release
+El tablero está desplegado en Streamlit Community Cloud:
+**<https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app>**. Se redespliega solo con cada cambio
+a `main`, y muestra los datos de la última versión publicada: al arrancar baja el paquete de datos del Release
 (`catalog/paquetes_tablero.csv`) y verifica su huella antes de usarlo.
 
 Cómo está configurado, por si hay que volver a crearlo:
