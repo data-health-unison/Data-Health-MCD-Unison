@@ -19,7 +19,7 @@
    salud no ayuda a quien lo que le falta es el hospital.
 4. Las candidatas se ordenan por personas beneficiadas. Solo quedan las que benefician a alguien.
 
-Con la v0.2.0: 464 ubicaciones con beneficio para un hospital (la mejor, Ónavas: 7,509 personas en 92 localidades) y
+Con la v0.3.0: 464 ubicaciones con beneficio para un hospital (la mejor, Ónavas: 7,509 personas en 92 localidades) y
 152 para un centro de salud (la mejor beneficia a 326 personas). El problema de acceso en Sonora está en el
 hospital, no en el centro de salud.
 
