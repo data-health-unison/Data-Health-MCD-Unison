@@ -1,0 +1,338 @@
+# Ciclo de vida de MLOps
+
+Este documento reúne las evidencias de cada etapa del ciclo de vida de MLOps en el proyecto. Cada afirmación remite
+a código, configuración, resultados versionados, corridas del CI o pull requests ya fusionados en `main`.
+
+En este proyecto, MLOps se aplica sobre todo al ciclo de los datos: descargas registradas con su huella, contratos
+de calidad por tabla, un pipeline que deja constancia de cada corrida y una imagen de Docker que reproduce las
+cifras sin tokens de INEGI. El modelo de tiempo de traslado es una pieza acotada: lo usa la simulación del tablero
+y no reemplaza al ruteo con SAKBÉ.
+
+La reproducibilidad, la calidad y la trazabilidad importan porque las cifras se publican. Cada versión debe poder
+regenerarse y decir con qué código, con qué datos y con qué calidad se obtuvo.
+
+Alcance de esta revisión:
+
+- Estado de `main` en el commit `406ad4e` (merge del PR #50, 29 de noviembre de 2026).
+- Solo cuenta como evidencia lo fusionado en `main`.
+- Los PR se identificaron por sus commits de merge en el historial de `main`.
+
+## Resumen del estado de implementación
+
+| Etapa | Estado | Evidencia principal |
+|---|---|---|
+| 1. Definición del problema | Implementada | [README.md](../README.md#objetivo): objetivo, pregunta principal, alcance y limitaciones |
+| 2. Obtención y versionado de datos | Parcial | `make download` y [catalog/ingestions.csv](../catalog/ingestions.csv) con huellas SHA-256; los crudos no tienen almacén de versiones |
+| 3. Validación y calidad de datos | Implementada | 9 contratos con pandera en [contratos.py](../src/health_data/calidad/contratos.py) y reporte de calidad por corrida |
+| 4. Procesamiento y pipeline reproducible | Implementada | [pipeline.py](../src/health_data/pipeline.py), manifiesto por corrida y [v0.2.0.json](../reports/manifiestos/v0.2.0.json) |
+| 5. Versionado de código y del proyecto | Implementada | [CONTRIBUTING.md](../CONTRIBUTING.md), [CHANGELOG.md](../CHANGELOG.md) y tags `v0.1.0` y `v0.2.0` |
+| 6. Automatización e integración continua | Implementada | [ci.yml](../.github/workflows/ci.yml) y [corrida en verde del merge del PR #50](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46332700767) |
+| 7. Contenerización | Implementada | [Dockerfile](../Dockerfile), [docker-compose.yml](../docker-compose.yml) y [trabajo "Imagen de Docker"](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46332397290/job/141564969448) en verde |
+| 8. Entrenamiento, evaluación y registro del modelo | Parcial | [entrenar.py](../src/health_data/modelo/entrenar.py) y [models/tiempo_traslado/](../models/tiempo_traslado/); el modelo exportado viene de un commit con cambios sin commit |
+| 9. Despliegue | Parcial | [paquete_tablero.py](../src/health_data/paquete_tablero.py) y configuración para Streamlit Community Cloud; falta la URL y el paquete de datos publicado |
+| 10. Monitoreo | Parcial | Contratos y reporte de calidad por corrida, y [monitoreo.py](../src/health_data/modelo/monitoreo.py) para el modelo; sin ejecución programada |
+
+## 1. Definición del problema
+
+**Estado:** Implementada
+
+**Qué hicimos:** El README define qué se calcula para cada localidad de Sonora (el establecimiento de primer y de
+segundo nivel más cercano, con su distancia y tiempo por carretera), la pregunta principal, las fuentes y lo que
+el proyecto no mide. El acceso comprometido tiene umbrales explícitos: más de 60 min a un centro de salud o más de
+120 min a un hospital.
+
+**Evidencias:**
+- [README: objetivo](../README.md#objetivo) y [pregunta principal](../README.md#pregunta-principal): qué se mide por
+  localidad y qué pregunta responde el proyecto.
+- [README: alcance y limitaciones](../README.md#alcance-y-limitaciones): mide accesibilidad geográfica potencial en
+  automóvil; no mide costos, capacidad, transporte público ni el tiempo dentro del establecimiento.
+- [config/fuentes_health.yaml](../config/fuentes_health.yaml): umbrales de 60 y 120 min que definen el acceso
+  comprometido, en configuración y no en el código.
+- [docs/ficha-tecnica/](ficha-tecnica/): fichas de elección e ingesta de fuentes y de exploración de los datos.
+
+## 2. Obtención y versionado de datos
+
+**Estado:** Parcial
+
+**Qué hicimos:** Cada fuente aprobada se descarga con `make download FUENTE=<id>` desde el enlace de
+`config/fuentes_health.yaml`. La descarga se valida y queda en `catalog/ingestions.csv` con fecha, URL y huella
+SHA-256; si un crudo ya existe y su huella no coincide con la registrada, la descarga se detiene. El caché de SAKBÉ
+(37,555 respuestas) se respalda con su huella y su URL de descarga queda en el registro.
+
+**Evidencias:**
+- [src/health_data/ingestion/descarga.py](../src/health_data/ingestion/descarga.py): descarga con reintentos,
+  validación del archivo (ZIP o XLSX, no una página HTML), registro y comparación de huellas
+  (`_revisar_existente`).
+- [catalog/ingestions.csv](../catalog/ingestions.csv): 4 descargas registradas (INEGI-POP-001, SALUD-001,
+  INEGI-GEO-001 y CONEVAL-ACC-001), cada una con fecha, URL de la edición y huella `sha256:`.
+- [catalog/datasets.csv](../catalog/datasets.csv) y [catalog/README.md](../catalog/README.md): 8 fuentes evaluadas
+  (5 aprobadas y 3 diferidas), con responsable y decisión; solo se descargan las aprobadas, y las pruebas fallan si
+  el catálogo y el YAML no cuadran.
+- [references/fuentes_descargadas.md](../references/fuentes_descargadas.md): descripción de cada fuente, fecha de
+  descarga y huella, generada desde el registro.
+- [catalog/respaldos.csv](../catalog/respaldos.csv) y
+  [respaldo_sakbe.py](../src/health_data/ingestion/respaldo_sakbe.py): respaldo del caché con la huella del archivo
+  y la de su contenido, y restauración que comprueba que el archivo esté registrado e intacto. La URL apunta a un
+  archivo del Release `v0.2.0`.
+- [PR #15](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/15): descarga con validación y registro
+  de cada crudo con su huella SHA-256.
+- [PR #30](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/30): el catálogo pasa a ser la fuente
+  única de qué fuentes existen y cuáles se descargan.
+- [PR #42](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/42): restauración del caché de SAKBÉ
+  publicado, para reproducir sin tokens.
+
+**Pendiente de completar:** Las huellas dicen si un crudo cambió, pero no permiten recuperar una versión anterior.
+`data/raw/` no está en git ni en un almacén versionado de datos, y volver a obtener una edición depende de que la
+fuente la siga publicando. Solo el caché de SAKBÉ tiene una copia publicada por versión.
+
+## 3. Validación y calidad de datos
+
+**Estado:** Implementada
+
+**Qué hicimos:** Cada una de las 9 tablas de `data/processed` tiene un contrato con pandera: columnas, tipos, nulos,
+claves únicas, rangos, categorías y reglas propias, también entre tablas. Un error impide guardar la tabla, frena
+los pasos que dependen de ella y hace que `make data` termine con código 1; una advertencia se reporta sin
+bloquear. Las reglas se documentan desde los mismos contratos.
+
+**Evidencias:**
+- [src/health_data/calidad/contratos.py](../src/health_data/calidad/contratos.py): registro `CONTRATOS` con los 9
+  contratos y reglas entre tablas como `final_tiene_todas_las_localidades` o `iter_cuadra_con_total_estatal`.
+- [src/health_data/calidad/\_\_init\_\_.py](../src/health_data/calidad/__init__.py): `guardar_validado` comprueba la
+  tabla antes de guardarla y, si tiene errores, no toca el archivo anterior.
+- [references/reglas_de_calidad.md](../references/reglas_de_calidad.md): todas las reglas por tabla, generadas con
+  `make docs-calidad`; una prueba falla si el documento no está al día.
+- [reports/calidad/v0.2.0.md](../reports/calidad/v0.2.0.md): reporte de la versión 0.2.0 con 7 tablas,
+  164 comprobaciones, 0 errores y 1 advertencia (8 localidades a más de 360 min de algún nivel).
+- [tests/test_calidad.py](../tests/test_calidad.py) y [tests/test_diccionarios.py](../tests/test_diccionarios.py):
+  pruebas de los contratos con datos sintéticos y de que cada diccionario de `references/` liste exactamente las
+  columnas de su contrato.
+- [PR #33](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/33): contratos de calidad por tabla; el
+  pipeline se detiene ante errores.
+- [PR #34](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/34): reporte de calidad por corrida y
+  reglas documentadas desde los contratos.
+- [PR #36](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/36): prueba que liga cada diccionario
+  con su contrato.
+
+## 4. Procesamiento y pipeline reproducible
+
+**Estado:** Implementada
+
+**Qué hicimos:** `make data` corre en orden la descarga, el procesamiento de cada fuente, el ruteo con el caché de
+SAKBÉ, la tabla de entrenamiento del modelo, el monitoreo del modelo y el ranking de la simulación. Cada corrida
+deja un manifiesto con versión, commit, cambios sin commit, huellas de entradas y salidas, estado de cada paso y
+resultado de calidad. `make reproducir` regenera la tabla final desde cero, sin tokens.
+
+**Evidencias:**
+- [src/health_data/pipeline.py](../src/health_data/pipeline.py): `run_pipeline` orquesta los pasos y omite los que
+  dependen de una tabla inválida; `construir_manifiesto` arma el manifiesto y `main` devuelve código 1 si algo
+  invalida los datos.
+- [src/health_data/trazabilidad.py](../src/health_data/trazabilidad.py): huella SHA-256, estado de git y sello con
+  versión y commit dentro de los metadatos de cada parquet.
+- [src/health_data/reproducir.py](../src/health_data/reproducir.py): restaura el caché de SAKBÉ publicado si falta y
+  corre el pipeline completo.
+- [reports/manifiestos/v0.2.0.json](../reports/manifiestos/v0.2.0.json): manifiesto de la versión 0.2.0, generado
+  desde el commit `02a8f45` sin cambios pendientes, con resultado `con_advertencias` y las cifras clave (7,297
+  localidades y 21,560 personas con acceso comprometido). Es anterior a los pasos de la tabla de entrenamiento, del
+  monitoreo y del ranking, que se agregaron después.
+- [Makefile](../Makefile): `make data`, `make reprocesar` (regenera sin descargar), `make validar` y
+  `make reproducir`.
+- [tests/test_pipeline.py](../tests/test_pipeline.py): pruebas como `test_fuente_invalida_detiene_el_ruteo` y
+  `test_codigo_de_salida`.
+- [PR #32](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/32): manifiesto por corrida, sello en
+  los parquet y respaldo del caché de SAKBÉ.
+- [PR #42](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/42): reproducción desde cero con el
+  caché publicado.
+
+## 5. Versionado de código y del proyecto
+
+**Estado:** Implementada
+
+**Qué hicimos:** Las convenciones de ramas, commits y pull requests están escritas, y todo cambio entra a `main` por
+PR. La versión sigue el versionado semántico adaptado a un proyecto de datos y vive en un solo lugar. Cada versión
+publicada tiene su tag, su sección en el CHANGELOG, su manifiesto y su reporte de calidad.
+
+**Evidencias:**
+- [CONTRIBUTING.md](../CONTRIBUTING.md#versiones): ramas `tipo/descripcion`, commits `tipo: descripción`, revisión
+  por otro integrante, cuándo sube cada número de versión y cómo se publica una.
+- [CHANGELOG.md](../CHANGELOG.md): versiones 0.1.0 (24/11/2026) y 0.2.0 (29/11/2026), y la sección Sin publicar.
+- [Tag v0.1.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.1.0) y
+  [tag v0.2.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.2.0): tags anotados en
+  el remoto, sobre los merges de los PR #28 y #43.
+- [src/health_data/\_\_init\_\_.py](../src/health_data/__init__.py) y
+  [tests/test_version.py](../tests/test_version.py): la versión en un solo lugar; la prueba falla si el CHANGELOG no
+  tiene su sección.
+- Historial de `main`: desde el PR #28, todos los commits de primer padre son merges de pull requests.
+- [PR #28](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/28): convenciones de ramas, commits y
+  pull requests.
+- [PR #31](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/31): versión del proyecto, CHANGELOG y
+  reglas de versionado.
+- [PR #43](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/43): publicación de la 0.2.0 con su
+  manifiesto y su reporte de calidad.
+
+## 6. Automatización e integración continua
+
+**Estado:** Implementada
+
+**Qué hicimos:** GitHub Actions corre en cada PR a `main` y en cada push a `main`. El trabajo "Pruebas y lint" corre
+Ruff y pytest en Python 3.12. El trabajo "Imagen de Docker" construye la imagen, corre las pruebas dentro de ella,
+comprueba que el tablero responde y que `docker compose` puede escribir en `data/`. El CI corre en verde desde su
+primera corrida en `main` hasta el estado actual.
+
+**Evidencias:**
+- [.github/workflows/ci.yml](../.github/workflows/ci.yml): disparadores, permisos de solo lectura, cancelación de
+  corridas viejas del mismo PR y los dos trabajos.
+- [Corrida del merge del PR #50](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46332700767):
+  CI en verde sobre el estado actual de `main`.
+- [Corrida del merge del PR #43](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46313576175):
+  CI en verde sobre la versión 0.2.0.
+- [Corrida del merge del PR #35](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46302145580):
+  primera corrida del CI en `main`, en verde.
+- [tests/](../tests/) y [tests/sinteticos.py](../tests/sinteticos.py): 26 archivos de prueba; las tablas sintéticas
+  permiten probar el código sin los datos, que no están en git. Las pruebas que leen datos reales se saltan en el
+  CI.
+- [PR #35](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/35): agrega el workflow con pruebas,
+  lint e imagen de Docker.
+- [PR #42](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/42): agrega al CI la prueba de escritura
+  con `docker compose`.
+
+## 7. Contenerización
+
+**Estado:** Implementada
+
+**Qué hicimos:** La imagen parte de `python:3.12-slim-bookworm`, instala las versiones exactas de
+`requirements.txt` y corre con un usuario sin privilegios. `docker-compose.yml` monta el proyecto y corre con el UID
+de quien lo usa, para poder escribir en `data/`. Con Docker se ejecuta todo el flujo: reproducir, pipeline,
+entrenamiento, pruebas y tablero en local.
+
+**Evidencias:**
+- [Dockerfile](../Dockerfile): imagen base, dependencias, git para registrar el commit de cada corrida, usuario
+  `data-user` y tablero en el puerto 8501.
+- [docker-compose.yml](../docker-compose.yml): volumen del proyecto, usuario configurable (`HOST_UID`, `HOST_GID`) y
+  tokens solo desde variables de entorno.
+- [requirements.txt](../requirements.txt): todas las dependencias con versión fija (`==`).
+- [README: ruta corta](../README.md#ruta-corta-reproducirlo-desde-cero): reproducir el proyecto con Docker y sin
+  tokens, con el resultado esperado.
+- [Makefile](../Makefile): objetivos `docker-*` equivalentes a los comandos locales.
+- [Trabajo "Imagen de Docker"](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46332397290/job/141564969448)
+  de la corrida del PR #50, con el mismo código que quedó en `main`: en verde. La imagen se construye, pasa las
+  pruebas, levanta el tablero y escribe en `data/` con `docker compose`.
+
+## 8. Entrenamiento, evaluación y registro del modelo
+
+**Estado:** Parcial
+
+**Qué hicimos:** `make entrenar` entrena un modelo que predice los minutos de traslado por carretera con las 29,921
+rutas medidas por SAKBÉ, después de comprobar su contrato. Lo evalúa con validación cruzada agrupada por municipio
+(5 grupos) contra la fórmula calibrada del ruteo, lo registra en MLflow y exporta el ganador a
+`models/tiempo_traslado/`, junto con la referencia para su monitoreo. El gradient boosting acierta el lado del
+umbral en el 95.3 % de las rutas (la fórmula, 92.6 %), con un error medio de 9.4 min (13.9). El reentrenamiento con
+la versión 0.2.0 dio las mismas métricas, con los mismos datos e hiperparámetros.
+
+**Evidencias:**
+- [src/health_data/modelo/entrenar.py](../src/health_data/modelo/entrenar.py): `cargar_datos` valida el contrato,
+  `evaluar` usa `GroupKFold` por municipio, `elegir` decide por acierto del umbral, `registrar_en_mlflow` guarda
+  parámetros, métricas, el modelo registrado y el alias `campeon`, y `exportar` deja la versión en git.
+- [rutas_entrenamiento.py](../src/health_data/processing/rutas_entrenamiento.py) y
+  [su diccionario](../references/diccionario_rutas_entrenamiento.md): la tabla de entrenamiento sale del caché de
+  SAKBÉ dentro del pipeline, con contrato propio.
+- [models/tiempo_traslado/FICHA.md](../models/tiempo_traslado/FICHA.md): qué hace el modelo, cómo se evaluó,
+  resultados por nivel y por distancia, limitaciones, monitoreo y cuándo reentrenar.
+- [metricas.json](../models/tiempo_traslado/metricas.json) y
+  [metadatos.json](../models/tiempo_traslado/metadatos.json): métricas de la validación cruzada, huella de los datos
+  de entrenamiento, hiperparámetros, versión del proyecto (0.2.0), commit, `run_id` y versión en el registro (3).
+- [src/health_data/modelo/predecir.py](../src/health_data/modelo/predecir.py): carga el modelo exportado en formato
+  skops, sin MLflow.
+- [src/health_data/simulacion.py](../src/health_data/simulacion.py): usa el modelo en la simulación del tablero y en
+  el ranking de ubicaciones, que tiene contrato y diccionario.
+- [tests/test_modelo.py](../tests/test_modelo.py): entrena con datos sintéticos y comprueba el registro en MLflow, la
+  exportación, la predicción y que no entrene con rutas que no cumplen su contrato.
+- [PR #44](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/44): tabla de entrenamiento con las
+  rutas medidas por SAKBÉ.
+- [PR #45](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/45): modelo evaluado contra la fórmula
+  y registrado en MLflow.
+- [PR #47](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/47): simulación que usa el modelo.
+- [PR #50](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/50): reentrenamiento que guarda la
+  referencia del monitoreo y agrega la política de reentrenamiento a la ficha.
+
+El registro de MLflow (`models/mlflow/`) está fuera de git y no se revisó para este documento. Según la ficha, el
+modelo exportado es la versión 3 de `tiempo_traslado`, con el alias `campeon`.
+
+**Pendiente de completar:**
+- El modelo exportado se entrenó con el commit `e078a9b` con cambios sin commit (`"cambios_sin_commit": true` en
+  `metadatos.json`), así que no se puede reproducir exactamente desde un commit. Falta reentrenarlo desde un commit
+  limpio de `main`.
+- El registro de MLflow vive en una base SQLite local de quien entrena; no hay un registro compartido.
+- El entrenamiento es manual: la ficha dice cuándo reentrenar, pero no corre en el pipeline ni en el CI.
+
+## 9. Despliegue
+
+**Estado:** Parcial
+
+**Qué hicimos:** El tablero está preparado para Streamlit Community Cloud. En la nube no hay `data/processed/`, así
+que, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de datos de la versión publicado en el
+Release, verifica su huella y lo extrae solo dentro de `data/processed/`. `make paquete-tablero` crea ese paquete y
+lo registra con su huella en `catalog/paquetes_tablero.csv`.
+
+**Evidencias:**
+- [src/health_data/paquete_tablero.py](../src/health_data/paquete_tablero.py): `empaquetar` crea el paquete con lo
+  que lee el tablero y lo registra; `asegurar_datos` lo baja, rechaza una descarga cuya huella no coincide y lo
+  extrae con el filtro `data` de `tarfile`, que evita rutas peligrosas.
+- [app.py](../app.py): `preparar_datos_publicados` baja el paquete al arrancar en la nube, y `src/` se agrega a la
+  ruta de importación porque Streamlit Cloud no define `PYTHONPATH`.
+- [README: tablero en línea](../README.md#tablero-en-línea): configuración de la app (repositorio, rama `main`,
+  `app.py`, Python 3.12 y el secret que activa la descarga).
+- [CONTRIBUTING.md](../CONTRIBUTING.md#cómo-se-publica): al publicar una versión, el paquete se adjunta al Release y
+  su URL se anota en el registro; al fusionarse, el tablero en línea se redespliega.
+- [Makefile](../Makefile): `make paquete-tablero`.
+- [tests/test_paquete_tablero.py](../tests/test_paquete_tablero.py): pruebas como `test_rechaza_descarga_alterada`,
+  `test_rechaza_rutas_fuera_de_data_processed` y `test_sin_activar_no_toca_la_red`.
+- [PR #49](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/49): despliegue del tablero con el
+  paquete de datos de la versión.
+
+**Pendiente de completar:**
+- El README dice "(URL pendiente)": la dirección del tablero en línea no está en el repositorio.
+- [catalog/paquetes_tablero.csv](../catalog/paquetes_tablero.csv) solo tiene el encabezado. Sin un paquete publicado,
+  `asegurar_datos` no tiene qué bajar y el tablero en la nube muestra un error en lugar de los datos. Falta crear el
+  paquete con la próxima versión, adjuntarlo al Release y anotar su URL.
+
+## 10. Monitoreo
+
+**Estado:** Parcial
+
+**Qué hicimos:** Los datos y el modelo se revisan en cada corrida de `make data`. Para los datos, se validan todas
+las tablas contra sus contratos y el reporte de calidad compara contra la corrida anterior y contra la última
+versión publicada. Para el modelo, `make monitorear` (también un paso del pipeline) compara contra la referencia
+guardada al entrenar: la deriva de cada variable (PSI) y el desempeño con las rutas medidas después de entrenar.
+Los avisos llegan al manifiesto y al reporte con una recomendación.
+
+**Evidencias:**
+- [src/health_data/reporte_calidad.py](../src/health_data/reporte_calidad.py): `comparar` detecta fallas nuevas o
+  resueltas, tablas con otro contenido y cambios en las cifras contra la corrida anterior y la última versión
+  publicada; `_seccion_monitoreo` agrega el estado del modelo al reporte.
+- [src/health_data/pipeline.py](../src/health_data/pipeline.py): `_advertencias` avisa de pasos fallidos, crudos que
+  no se pudieron verificar, archivos generados con otro commit y avisos del monitor; `paso_monitoreo` corre el
+  monitor después de la tabla de entrenamiento, y un aviso del modelo deja la corrida "con advertencias".
+- [src/health_data/validacion.py](../src/health_data/validacion.py): `make validar` revisa las tablas contra sus
+  contratos sin correr el pipeline.
+- [reports/calidad/v0.2.0.md](../reports/calidad/v0.2.0.md): línea base contra la que se compara cada corrida nueva.
+- [src/health_data/modelo/monitoreo.py](../src/health_data/modelo/monitoreo.py): `deriva` calcula el PSI de cada
+  variable del modelo y `desempeno` mide el acierto del umbral y el error solo con rutas posteriores al
+  entrenamiento.
+- [models/tiempo_traslado/referencia.json](../models/tiempo_traslado/referencia.json): distribución de las 18
+  variables y desempeño al entrenar, con 29,921 rutas consultadas hasta el 18 de octubre de 2026.
+- [config/fuentes_health.yaml](../config/fuentes_health.yaml): umbrales del monitor (PSI de 0.1 para avisar y 0.2
+  para reentrenar; caída de 2 puntos en el acierto o aumento de 20 % en el error; mínimo de 200 rutas nuevas).
+- [tests/test_monitoreo.py](../tests/test_monitoreo.py): pruebas como `test_detecta_distancias_mas_largas`,
+  `test_rutas_nuevas_y_el_modelo_empeora` y `test_el_aviso_llega_al_manifiesto_y_al_reporte`.
+- [app.py](../app.py): la vista *Metodología y fuentes* (`vista_metodologia`) muestra la última corrida, sus
+  advertencias y el reporte de calidad.
+- [PR #50](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/50): monitoreo del modelo con deriva de
+  los datos y desempeño con rutas nuevas.
+
+**Pendiente de completar:**
+- El monitoreo corre solo cuando alguien ejecuta `make data` o `make monitorear`; no hay una ejecución programada ni
+  una revisión automática de ediciones nuevas de las fuentes.
+- El desempeño con rutas nuevas todavía no se ha medido: según el
+  [README](../README.md#modelo-de-tiempo-de-traslado), aún no hay rutas posteriores al entrenamiento. Se medirá al
+  volver a rutear.
+- El tablero desplegado no tiene monitoreo de disponibilidad, errores o uso.
