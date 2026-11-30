@@ -2,7 +2,7 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv reproducir entrenar mlflow-ui data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+.PHONY: help install venv reproducir entrenar mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
         docker-build docker-reproducir docker-entrenar docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
@@ -14,6 +14,7 @@ help:
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make entrenar      Entrena y evalúa el modelo de tiempo de traslado, lo registra en MLflow y lo exporta"
 	@echo "  make mlflow-ui     Abre la interfaz de MLflow (requiere instalar mlflow completo, ver README)"
+	@echo "  make paquete-tablero Empaca los datos que lee el tablero, para adjuntarlos al Release"
 	@echo "  make reprocesar    Ejecuta el pipeline regenerando lo procesado (sin descargar)"
 	@echo "  make validar       Valida las tablas de data/processed contra sus contratos"
 	@echo "  make reporte       Regenera el reporte de calidad de la última corrida"
@@ -63,6 +64,9 @@ data: install
 
 entrenar: install
 	PYTHONPATH=src $(PY) -m health_data.modelo.entrenar
+
+paquete-tablero: install
+	PYTHONPATH=src $(PY) -m health_data.paquete_tablero crear
 
 # La interfaz no viene en mlflow-skinny: se instala aparte, solo en local (pip install mlflow)
 mlflow-ui:

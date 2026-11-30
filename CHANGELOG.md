@@ -11,6 +11,9 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ### Agregado
 
+- Despliegue del tablero en Streamlit Community Cloud. `make paquete-tablero` empaca los datos que lee el tablero
+  (2 MB) para adjuntarlos al Release; en la nube, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de
+  la versión, verifica su huella y lo extrae sin rutas peligrosas. Se registra en `catalog/paquetes_tablero.csv`.
 - Logotipos oficiales de INEGI y de la API de Ruteo en el tablero (`assets/`, con su origen en `assets/LOGOS.md`) y
   `references/condiciones_sakbe.md` con las condiciones de uso y las aclaraciones del INEGI, qué significan para el
   proyecto y el texto de crédito, como piden esas condiciones.
@@ -26,6 +29,11 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 - Tabla de entrenamiento del modelo de tiempo de traslado (`data/processed/rutas_entrenamiento.parquet`): las
   29,921 rutas que SAKBÉ midió entre localidades y sus establecimientos candidatos, reconstruidas solo con el caché.
   Tiene su contrato de calidad, su diccionario y su paso en el pipeline, después del ruteo.
+
+### Corregido
+
+- `app.py` agrega `src/` a la ruta de importación: sin `PYTHONPATH` (como en Streamlit Cloud), `import health_data`
+  fallaba al arrancar.
 
 ## [0.2.0] - 2026-11-29
 

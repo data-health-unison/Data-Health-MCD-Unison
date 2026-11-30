@@ -30,3 +30,4 @@ reports/figures/*
 !data/processed/.gitkeep
 !reports/figures/.gitkeep
 models/mlflow/
+data/paquetes/

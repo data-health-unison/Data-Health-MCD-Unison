@@ -43,6 +43,19 @@ Geografía (INEGI)**. Son en condiciones óptimas: sin semáforos, tráfico, cli
 puede ser mayor. Las condiciones de uso y las aclaraciones del INEGI están en
 [references/condiciones_sakbe.md](references/condiciones_sakbe.md).
 
+## Tablero en línea
+
+El tablero está desplegado en Streamlit Community Cloud: **(URL pendiente)**. Se redespliega solo con cada cambio a
+`main`, y muestra los datos de la última versión publicada: al arrancar baja el paquete de datos del Release
+(`catalog/paquetes_tablero.csv`) y verifica su huella antes de usarlo.
+
+Cómo está configurado, por si hay que volver a crearlo:
+
+- **Repositorio:** `data-health-unison/Data-Health-MCD-Unison`, rama `main`, archivo `app.py`.
+- **Python:** 3.12 (en *Advanced settings*), como la imagen de Docker.
+- **Secrets:** `HEALTH_DATA_DATOS_PUBLICADOS = "1"`, que activa la descarga del paquete de datos. Sin ella, el
+  tablero no baja nada y espera los datos de `make data`, como en local.
+
 ## Objetivo
 
 Para cada localidad de Sonora se busca obtener:

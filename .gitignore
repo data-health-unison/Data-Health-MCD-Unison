@@ -80,3 +80,6 @@ reports/figures/*.html
 
 # Registro local de MLflow (experimentos y versiones del modelo); el modelo exportado sí va a git
 models/mlflow/
+
+# Paquetes de datos del tablero (se adjuntan al Release, no van a git)
+data/paquetes/
