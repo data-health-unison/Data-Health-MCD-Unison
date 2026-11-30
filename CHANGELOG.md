@@ -9,6 +9,11 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Agregado
+
+- Documento del ciclo de vida de MLOps (`docs/mlops.md`): el estado de cada etapa con sus evidencias en código,
+  resultados versionados, corridas del CI y PRs. No cambia código, datos ni cifras.
+
 ## [0.3.0] - 2026-11-29
 
 El proyecto agrega su modelo de machine learning y lo lleva a producción. El modelo estima el tiempo de traslado
