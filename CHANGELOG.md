@@ -16,6 +16,10 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
   del Release.
 - Documento del ciclo de vida de MLOps (`docs/mlops.md`): el estado de cada etapa con sus evidencias en código,
   resultados versionados, corridas del CI y PRs. No cambia código, datos ni cifras.
+- Fuentes de los umbrales de acceso comprometido, en el README ("Por qué esos umbrales"), en la metodología del
+  tablero y en `config/fuentes_health.yaml`. Los 120 min al hospital coinciden con el estándar de 2 horas de la
+  Lancet Commission on Global Surgery, y los 60 min al centro de salud son el corte más usado en la literatura,
+  sin norma oficial mexicana. Los umbrales no cambian ni las cifras tampoco.
 
 ### Corregido
 

@@ -3,9 +3,10 @@
 
 # Umbrales analíticos y de calidad
 umbrales:
-  tiempo_critico_min: 60           # > 60 min hacia 1er nivel: accesibilidad comprometida
+  # Fuentes de los umbrales de acceso comprometido: README, sección "Por qué esos umbrales".
+  tiempo_critico_min: 60           # > 60 min hacia 1er nivel: accesibilidad comprometida; convención de la literatura (Weiss et al., 2020), sin norma oficial mexicana
   tiempo_muy_critico_min: 120      # > 120 min hacia 1er nivel: accesibilidad crítica
-  tiempo_critico_segundo_nivel_min: 120  # > 120 min hacia 2do nivel (hospital); acordado por el equipo: la condición del paciente que requiere hospital hace crítico cada minuto
+  tiempo_critico_segundo_nivel_min: 120  # > 120 min hacia 2do nivel (hospital); estándar de 2 h de la Lancet Commission on Global Surgery (2015). Acordado por el equipo: la condición del paciente que requiere hospital hace crítico cada minuto
   poblacion_min_localidad: 100     # corte referencial de tamaño de localidad
   sakbe_limite_diario: 10000       # consultas diarias por token de SAKBÉ (ver limite_diario de INEGI-ROUTE-001)
   cv_no_fiable: 0.25               # coeficiente de variación máximo aceptable
