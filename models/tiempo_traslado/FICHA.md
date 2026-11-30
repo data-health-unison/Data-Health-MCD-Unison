@@ -94,10 +94,10 @@ diciembre).
 
 ## Versión
 
-- Proyecto 0.2.0 · commit `e078a9b` (con cambios sin commit)
-- MLflow: experimento `tiempo_traslado`, modelo `tiempo_traslado` versión 3, alias `campeon`
+- Proyecto 0.3.0 · commit `b46c3a6`
+- MLflow: experimento `tiempo_traslado`, modelo `tiempo_traslado` versión 4, alias `campeon`
 - Hiperparámetros: max_iter=400, learning_rate=0.05, random_state=0
-- Entrenado el 2026-11-29 16:06
+- Entrenado el 2026-11-29 18:52
 
 Créditos: las rutas de entrenamiento provienen de la API de Ruteo (SAKBÉ v3.1) del Instituto Nacional de
 Estadística y Geografía (INEGI).
