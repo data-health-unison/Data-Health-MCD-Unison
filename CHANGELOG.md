@@ -9,6 +9,15 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-11-29
+
+El proyecto agrega su modelo de machine learning y lo lleva a producción. El modelo estima el tiempo de traslado
+por carretera, se registra en MLflow y tiene monitoreo con su política de reentrenamiento. Con él, el tablero
+simula dónde convendría abrir un centro de salud o un hospital. El tablero, a su vez, queda listo para Streamlit
+Community Cloud con los datos publicados en el Release. Las cifras de la tabla final no cambian respecto de la
+0.2.0. El manifiesto de esta versión está en `reports/manifiestos/v0.3.0.json` y su reporte de calidad en
+`reports/calidad/v0.3.0.md`.
+
 ### Agregado
 
 - Monitoreo del modelo de tiempo de traslado (`src/health_data/modelo/monitoreo.py`, `make monitorear` y paso del
@@ -149,6 +158,7 @@ Ruteo completo del 16 al 18 de octubre de 2026; tabla final con 7,297 localidade
 - 20,520 personas viven a más de 2 horas de un hospital y 9,822 a más de 3.
 - Con un umbral de 90 min al hospital serían 39,835 personas; con 60 min, 99,333.
 
-[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v0.2.0...HEAD
+[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.3.0
 [0.2.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.2.0
 [0.1.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.1.0
