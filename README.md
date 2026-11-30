@@ -209,6 +209,16 @@ make entrenar                          # o: docker compose run --rm app python -
 - **Exportación:** el ganador queda en [models/tiempo_traslado/](models/tiempo_traslado/), en git, con sus métricas
   y su [ficha](models/tiempo_traslado/FICHA.md): qué hace, cómo se evaluó, sus resultados por nivel y por
   distancia, y sus limitaciones. El tablero lo carga de ahí, sin MLflow.
+- **Monitoreo:** en cada `make data` (o con `make monitorear`) se revisa si el modelo sigue vigente, contra la
+  referencia que se guarda al entrenar (`models/tiempo_traslado/referencia.json`):
+  - **deriva de los datos:** el PSI de cada variable; 0.1 avisa y 0.2 recomienda reentrenar;
+  - **desempeño con rutas nuevas:** solo con las rutas que SAKBÉ midió después de entrenar; si el acierto del umbral
+    baja 2 puntos o el error sube 20 %, recomienda reentrenar.
+
+  El resultado queda en `data/processed/monitoreo/ultimo.json` y en la sección "Monitoreo del modelo" del reporte de
+  calidad. Hoy está estable y sin rutas nuevas, así que el desempeño se medirá al volver a rutear. **Política de
+  reentrenamiento:** cuando el monitor lo pida, cada vez que se vuelva a rutear y después de cada actualización anual
+  de la Red Nacional de Caminos (15 de diciembre).
 
 ### Simulación: ¿y si se abre un centro de salud aquí?
 

@@ -124,7 +124,7 @@ def entrenado(tmp_path):
 
 def test_entrena_registra_y_exporta(entrenado) -> None:
     raiz, _, metadatos = entrenado
-    assert {p.name for p in (raiz / "modelo").iterdir()} == {"modelo.skops", "metricas.json", "metadatos.json", "FICHA.md"}
+    assert {p.name for p in (raiz / "modelo").iterdir()} == {"modelo.skops", "metricas.json", "metadatos.json", "FICHA.md", "referencia.json"}
     assert metadatos["campeon"] in ent.CANDIDATOS and metadatos["version_en_registro"] == 1
     assert metadatos["huella_datos"].startswith("sha256:") and metadatos["variables"] == VARIABLES
     ficha = (raiz / "modelo" / "FICHA.md").read_text(encoding="utf-8")

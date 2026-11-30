@@ -40,6 +40,7 @@ from health_data.config import (  # noqa: E402
     RAW_DATA_DIR,
     cargar_configuracion,
 )
+from health_data.modelo.monitoreo import ARCHIVO_REFERENCIA, construir_referencia  # noqa: E402
 from health_data.modelo.variables import VARIABLES, atributos_localidades, estimacion_formula, variables  # noqa: E402
 from health_data.processing.ruteo import TIEMPO_MINIMO_MIN  # noqa: E402
 from health_data.trazabilidad import estado_git, huella_datos, ruta_relativa  # noqa: E402
@@ -303,6 +304,19 @@ def generar_ficha(metadatos: dict[str, Any], evaluacion: dict[str, Any]) -> str:
         "  un sitio muy apartado de la red, la predicción es menos confiable.",
         "- **Red carretera de 2026** (consultas del 16 al 18 de octubre). Si la red cambia, hay que volver a rutear y entrenar.",
         "",
+        "## Monitoreo y reentrenamiento",
+        "",
+        "Al entrenar se guarda `referencia.json`: la distribución de cada variable, hasta cuándo son las rutas y el",
+        "desempeño de esta tabla. En cada `make data` (o con `make monitorear`) se compara contra ella:",
+        "",
+        "- **Deriva de los datos:** PSI de cada variable. 0.1 o más es advertencia; 0.2 o más, conviene reentrenar.",
+        "- **Desempeño con rutas nuevas:** solo con las rutas medidas después de entrenar. Si el acierto del umbral baja",
+        "  2 puntos o más, o el error medio sube 20 % o más, conviene reentrenar.",
+        "",
+        "**Cuándo reentrenar (`make entrenar`):** cuando el monitor lo recomiende; cada vez que se vuelva a rutear; y,",
+        "como rutina, después de la actualización anual de la Red Nacional de Caminos (INEGI la publica el 15 de",
+        "diciembre).",
+        "",
         "## Versión",
         "",
         f"- Proyecto {metadatos['version_proyecto']} · commit `{(metadatos['commit'] or 'sin registrar')[:7]}`"
@@ -319,12 +333,18 @@ def generar_ficha(metadatos: dict[str, Any], evaluacion: dict[str, Any]) -> str:
 
 
 def exportar(
-    modelo: HistGradientBoostingRegressor, metadatos: dict[str, Any], evaluacion: dict[str, Any], directorio: Path
+    modelo: HistGradientBoostingRegressor,
+    metadatos: dict[str, Any],
+    evaluacion: dict[str, Any],
+    directorio: Path,
+    referencia: dict[str, Any] | None = None,
 ) -> None:
-    """Modelo (formato seguro skops), métricas, metadatos y ficha en ``directorio``."""
+    """Modelo (formato seguro skops), métricas, metadatos, ficha y referencia del monitoreo en ``directorio``."""
     import skops.io as sio
 
     directorio.mkdir(parents=True, exist_ok=True)
+    if referencia is not None:
+        (directorio / ARCHIVO_REFERENCIA).write_text(json.dumps(referencia, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     sio.dump(modelo, directorio / "modelo.skops")
     (directorio / "metricas.json").write_text(json.dumps(evaluacion, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (directorio / "metadatos.json").write_text(json.dumps(metadatos, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -371,7 +391,7 @@ def entrenar(
     }
     if usar_mlflow:
         metadatos |= registrar_en_mlflow(modelo, x, evaluacion, metadatos, dir_mlflow)
-    exportar(modelo, metadatos, evaluacion, directorio_modelo)
+    exportar(modelo, metadatos, evaluacion, directorio_modelo, construir_referencia(rutas, x, evaluacion, campeon))
     return metadatos
 
 

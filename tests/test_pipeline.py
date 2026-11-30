@@ -54,6 +54,7 @@ def entorno(tmp_path, monkeypatch):
         pipeline, "paso_rutas_entrenamiento", lambda *_: pipeline.Paso("rutas de entrenamiento", pipeline.ESTADO_OMITIDO)
     )
     monkeypatch.setattr(pipeline, "paso_simulacion", lambda *_: pipeline.Paso("ranking de ubicaciones", pipeline.ESTADO_OMITIDO))
+    monkeypatch.setattr(pipeline, "paso_monitoreo", lambda: (pipeline.Paso("monitoreo del modelo", pipeline.ESTADO_OMITIDO), None))
     sinteticos.proyecto(tmp_path)
     return tmp_path
 

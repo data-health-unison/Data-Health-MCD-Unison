@@ -83,7 +83,7 @@ def _huella(salida: dict[str, Any]) -> str:
 
 def _datos(manifiesto: dict[str, Any]) -> list[dict[str, Any]]:
     """Salidas de datos del manifiesto, sin reportes ni manifiestos (los manifiestos viejos los incluían)."""
-    return [s for s in manifiesto.get("salidas", []) if not re.search(r"/(reportes|manifiestos)/", s["ruta"])]
+    return [s for s in manifiesto.get("salidas", []) if not re.search(r"/(reportes|manifiestos|monitoreo)/", s["ruta"])]
 
 
 def comparar(actual: dict[str, Any], base: dict[str, Any]) -> dict[str, Any]:
@@ -188,6 +188,31 @@ def _seccion_comparacion(titulo: str, comparacion: dict[str, Any] | None, sin_ba
     return lineas
 
 
+SIMBOLO_MONITOREO = {"estable": "✅ Estable", "sin_datos": "⏸️ Sin rutas nuevas", "aviso": "⚠️ Aviso", "reentrenar": "❌ Conviene reentrenar"}
+
+
+def _seccion_monitoreo(monitoreo: dict[str, Any] | None) -> list[str]:
+    """Estado del modelo de tiempo de traslado: deriva de sus datos y desempeño con rutas nuevas."""
+    lineas = ["## Monitoreo del modelo", ""]
+    if monitoreo is None:
+        return lineas + ["No se monitoreó en esta corrida (falta el modelo exportado o sus rutas).", ""]
+    deriva, desempeno = monitoreo["deriva"], monitoreo["desempeno"]
+    movidas = [v for v, d in deriva["por_variable"].items() if d["estado"] != "estable"]
+    lineas += [
+        f"**{SIMBOLO_MONITOREO.get(monitoreo['estado'], monitoreo['estado'])}.** {monitoreo['recomendacion']}",
+        "",
+        "Se compara contra la referencia que se guardó al entrenar "
+        f"({monitoreo['referencia']['filas']:,} rutas consultadas hasta el {monitoreo['referencia']['consultado_hasta'][:10]}).",
+        "",
+        f"- **Deriva de los datos** (PSI por variable; 0.1 avisa y 0.2 pide reentrenar): {SIMBOLO_MONITOREO.get(deriva['estado'], deriva['estado'])}. "
+        f"PSI máximo {deriva['psi_maximo']:.3f}, en `{deriva['variable_con_mas_cambio']}`"
+        + (f"; cambiaron {len(movidas)} variables: {', '.join(f'`{v}`' for v in movidas)}." if movidas else "."),
+        f"- **Desempeño con rutas nuevas:** {SIMBOLO_MONITOREO.get(desempeno['estado'], desempeno['estado'])}. {desempeno['detalle']}",
+        "",
+    ]
+    return lineas
+
+
 def generar(
     manifiesto: dict[str, Any],
     anterior: dict[str, Any] | None = None,
@@ -255,6 +280,7 @@ def generar(
         "Aún no hay una versión publicada con su manifiesto en `reports/manifiestos/`; la primera será la próxima versión.",
     )
 
+    lineas += _seccion_monitoreo(manifiesto.get("monitoreo"))
     lineas += ["## Pasos de la corrida", "", "| Paso | Estado | Detalle |", "|---|---|---|"]
     lineas += [f"| {p['nombre']} | {p['estado']} | {_celda(p['detalle'])} |" for p in manifiesto.get("pasos", [])]
     lineas += ["", "## Entradas", "", "| Fuente | Edición | Archivo | Huella |", "|---|---|---|---|"]
