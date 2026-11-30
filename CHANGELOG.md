@@ -34,6 +34,12 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
   29,921 rutas que SAKBÉ midió entre localidades y sus establecimientos candidatos, reconstruidas solo con el caché.
   Tiene su contrato de calidad, su diccionario y su paso en el pipeline, después del ruteo.
 
+### Cambiado
+
+- El diccionario de la tabla final explica las 8 localidades a más de 6 horas: las 5 de la sierra de Sahuaripa son
+  reales y las 3 de Pitiquito, probablemente un error de la ruta de SAKBÉ que se deja sin corregir. La advertencia
+  `tiempos_plausibles` del reporte de calidad remite a esa explicación. Las cifras no cambian.
+
 ### Corregido
 
 - `app.py` agrega `src/` a la ruta de importación: sin `PYTHONPATH` (como en Streamlit Cloud), `import health_data`

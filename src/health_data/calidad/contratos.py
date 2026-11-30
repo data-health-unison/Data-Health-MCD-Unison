@@ -516,7 +516,8 @@ def final_tiempos_plausibles(tabla: pd.DataFrame, contexto: Contexto) -> Comprob
         f"Ningún tiempo pasa de {maximo} min."
         if largos.empty
         else f"{len(largos):,} localidades a más de {maximo} min de algún nivel (por ejemplo "
-        f"{', '.join(largos['locality_name'].head(3))}); revisar que sean reales.",
+        f"{', '.join(largos['locality_name'].head(3))}); revisar que sean reales. Las 8 de la versión 0.2.0 ya "
+        "se revisaron: ver «¿Por qué hay localidades a más de 6 horas?» en el diccionario de la tabla final.",
         valor=len(largos),
         severidad=SEVERIDAD_ADVERTENCIA,
     )
