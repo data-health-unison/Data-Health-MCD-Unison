@@ -9,6 +9,20 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Corregido
+
+Hallazgos de la prueba de reproducción en Windows 11 (issue #46). Ninguno cambia datos ni cifras.
+
+- Un clon en Windows ya no aparece con cambios sin commit. Git para Windows convertía los saltos de línea a CRLF,
+  el git del contenedor veía 114 archivos modificados y el manifiesto avisaba que el resultado no se podía
+  reproducir solo con el commit. El nuevo `.gitattributes` fija LF en todas las plataformas.
+- El ruteo y las rutas de entrenamiento informan su avance también cuando leen solo del caché. En Windows con
+  Docker esos pasos tardan minutos y parecían congelados.
+- El README dice cuánto tarda la ruta corta: unos 3 minutos en una Mac y unos 10 en Windows 11, más la primera
+  construcción de la imagen.
+- Cada advertencia de calidad se muestra una vez durante la corrida, más el resumen final. Antes salía hasta tres
+  veces, porque una tabla se valida al guardarse, al revisar las salidas del paso y cuando otro paso la lee.
+
 ## [1.0.0] - 2026-11-30
 
 Entrega final del proyecto. La metodología queda cerrada: a partir de aquí, un cambio que haga las cifras no
