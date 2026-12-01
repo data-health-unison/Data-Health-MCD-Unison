@@ -9,9 +9,13 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
-### Corregido
+## [1.0.1] - 2026-11-30
 
-Hallazgos de la prueba de reproducción en Windows 11 (issue #46). Ninguno cambia datos ni cifras.
+Corrige los hallazgos de la prueba de reproducción en Windows 11 (issue #46), que se hizo sobre la 1.0.0 y dio
+las mismas cifras. Ninguna corrección cambia datos ni cifras. El manifiesto de esta versión está en
+`reports/manifiestos/v1.0.1.json` y su reporte de calidad en `reports/calidad/v1.0.1.md`.
+
+### Corregido
 
 - Un clon en Windows ya no aparece con cambios sin commit. Git para Windows convertía los saltos de línea a CRLF,
   el git del contenedor veía 114 archivos modificados y el manifiesto avisaba que el resultado no se podía
@@ -202,7 +206,8 @@ Ruteo completo del 16 al 18 de octubre de 2026; tabla final con 7,297 localidade
 - 20,520 personas viven a más de 2 horas de un hospital y 9,822 a más de 3.
 - Con un umbral de 90 min al hospital serían 39,835 personas; con 60 min, 99,333.
 
-[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v1.0.0...HEAD
+[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.1
 [1.0.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.0
 [0.3.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.3.0
 [0.2.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.2.0
