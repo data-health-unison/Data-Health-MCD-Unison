@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#fff}
+  svg{display:block;font-family:"Helvetica Neue",Arial,sans-serif}
+  .t{font-size:25px;font-weight:700;fill:#1f2933}
+  .s{font-size:21px;fill:#3e4c59}
+  .e{font-size:17px;font-weight:700;fill:#fff}
+  .fila{font-size:18px;fill:#52606d;font-weight:700;letter-spacing:.06em}
+  .h{font-size:34px;font-weight:700;fill:#1f2933}
+  .nota{font-size:18px;fill:#52606d;font-style:italic}
+  .bt{font-size:23px;font-weight:700;fill:#1f2933}
+  .bs{font-size:20px;fill:#3e4c59}
+</style></head><body>
+<svg width="1380" height="800" viewBox="0 0 1380 800" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/>
+    </marker>
+  </defs>
+  <text x="40" y="56" class="h">De las fuentes públicas al tablero en línea</text>
+
+  <!-- Rótulos de fila -->
+  <text x="40" y="118" class="fila">DATOS</text>
+  <text x="40" y="318" class="fila">MODELO</text>
+  <text x="306" y="508" class="fila">PUBLICACIÓN</text>
+
+  <!-- ===== DATOS ===== -->
+  <rect x="40"   y="130" width="230" height="110" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2.5"/>
+  <text x="58" y="174" class="t">Fuentes públicas</text><text x="58" y="210" class="s">5 fuentes abiertas</text>
+
+  <rect x="306"  y="130" width="230" height="110" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2.5"/>
+  <rect x="474" y="116" width="50" height="28" rx="14" fill="#4a90d9"/><text x="487" y="136" class="e">E2</text>
+  <text x="324" y="174" class="t">Descarga</text><text x="324" y="210" class="s">huella SHA-256</text>
+
+  <rect x="572"  y="130" width="230" height="110" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2.5"/>
+  <rect x="740" y="116" width="50" height="28" rx="14" fill="#4a90d9"/><text x="753" y="136" class="e">E3</text>
+  <text x="590" y="174" class="t">Validar</text><text x="590" y="210" class="s">contrato por tabla</text>
+
+  <rect x="838"  y="130" width="230" height="110" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2.5"/>
+  <rect x="1006" y="116" width="50" height="28" rx="14" fill="#4a90d9"/><text x="1019" y="136" class="e">E4</text>
+  <text x="856" y="174" class="t">Ruteo</text><text x="856" y="210" class="s">SAKBÉ, desde caché</text>
+
+  <rect x="1104" y="130" width="236" height="110" rx="12" fill="#dbeafa" stroke="#2f6fb5" stroke-width="3"/>
+  <text x="1122" y="174" class="t">Tabla final</text><text x="1122" y="210" class="s">7,297 localidades</text>
+
+  <line x1="270" y1="185" x2="302" y2="185" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="536" y1="185" x2="568" y2="185" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="802" y1="185" x2="834" y2="185" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="1068" y1="185" x2="1100" y2="185" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+
+  <!-- ===== MODELO ===== -->
+  <rect x="40"   y="330" width="230" height="110" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2.5"/>
+  <rect x="200" y="316" width="58" height="28" rx="14" fill="#3c9a5f"/><text x="211" y="336" class="e">E10</text>
+  <text x="58" y="374" class="t">Monitoreo</text><text x="58" y="410" class="s">PSI y desempeño</text>
+
+  <rect x="306"  y="330" width="230" height="110" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2.5"/>
+  <text x="324" y="374" class="t">Rutas</text><text x="324" y="410" class="s">29,921 medidas</text>
+
+  <rect x="572"  y="330" width="230" height="110" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2.5"/>
+  <rect x="740" y="316" width="50" height="28" rx="14" fill="#3c9a5f"/><text x="753" y="336" class="e">E8</text>
+  <text x="590" y="374" class="t">Modelo</text><text x="590" y="410" class="s">MLflow · campeon</text>
+
+  <rect x="838"  y="330" width="230" height="110" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2.5"/>
+  <text x="856" y="374" class="t">Simulación</text><text x="856" y="410" class="s">¿y si se abre aquí?</text>
+
+  <line x1="306" y1="385" x2="274" y2="385" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="536" y1="385" x2="568" y2="385" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="802" y1="385" x2="834" y2="385" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <path d="M953,240 V268 H421 V326" fill="none" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <text x="470" y="262" class="nota">el mismo caché de SAKBÉ</text>
+  <path d="M1222,240 V292 H1010 V326" fill="none" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+
+  <!-- ===== PUBLICACIÓN ===== -->
+  <rect x="306"  y="520" width="230" height="110" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2.5"/>
+  <rect x="474" y="506" width="50" height="28" rx="14" fill="#d9822b"/><text x="487" y="526" class="e">E5</text>
+  <text x="324" y="564" class="t">Versiones</text><text x="324" y="600" class="s">todo por PR · tags</text>
+
+  <rect x="572"  y="520" width="230" height="110" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2.5"/>
+  <rect x="740" y="506" width="50" height="28" rx="14" fill="#d9822b"/><text x="753" y="526" class="e">E4</text>
+  <text x="590" y="564" class="t">Constancia</text><text x="590" y="600" class="s">manifiesto y reporte</text>
+
+  <rect x="838"  y="520" width="230" height="110" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2.5"/>
+  <text x="856" y="564" class="t">Release</text><text x="856" y="600" class="s">paquete con huella</text>
+
+  <rect x="1104" y="520" width="236" height="110" rx="12" fill="#fbe3c8" stroke="#b8651b" stroke-width="3"/>
+  <rect x="1278" y="506" width="50" height="28" rx="14" fill="#b8651b"/><text x="1291" y="526" class="e">E9</text>
+  <text x="1122" y="564" class="t">Tablero</text><text x="1122" y="600" class="s">Streamlit Cloud</text>
+
+  <line x1="536" y1="575" x2="568" y2="575" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="802" y1="575" x2="834" y2="575" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="1068" y1="575" x2="1100" y2="575" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <line x1="953" y1="440" x2="953" y2="516" stroke="#7b8794" stroke-width="3" marker-end="url(#f)"/>
+  <text x="966" y="486" class="nota">paquete: tabla final y simulación</text>
+
+  <!-- ===== Bandas ===== -->
+  <rect x="40" y="662" width="640" height="118" rx="14" fill="#eef0f4" stroke="#616e7c" stroke-width="2"/>
+  <rect x="60" y="680" width="50" height="28" rx="14" fill="#616e7c"/><text x="73" y="700" class="e">E7</text>
+  <text x="124" y="702" class="bt">Docker</text>
+  <text x="60" y="738" class="bs">make data y la reproducción desde cero corren en la</text>
+  <text x="60" y="764" class="bs">misma imagen: ≈3 min en Mac, ≈10 en Windows 11</text>
+
+  <rect x="700" y="662" width="640" height="118" rx="14" fill="#eef0f4" stroke="#616e7c" stroke-width="2"/>
+  <rect x="720" y="680" width="50" height="28" rx="14" fill="#616e7c"/><text x="733" y="700" class="e">E6</text>
+  <text x="784" y="702" class="bt">Integración continua</text>
+  <text x="720" y="738" class="bs">en cada PR: Ruff, pruebas e imagen de Docker en</text>
+  <text x="720" y="764" class="bs">GitHub Actions; sin CI en verde no se fusiona</text>
+</svg>
+</body></html>
