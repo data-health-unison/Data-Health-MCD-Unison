@@ -169,6 +169,22 @@ def test_rutear_prioriza_mayor_poblacion() -> None:
     assert [r.estado for r in res["primer"]] == ["pendiente", "ok", "pendiente"]
 
 
+
+def test_rutear_solo_desde_cache_informa_el_avance(monkeypatch, caplog) -> None:
+    """Desde el caché no hay cuota que reportar, pero el avance se informa para que el paso no parezca congelado."""
+    import health_data.processing.ruteo as ruteo
+
+    monkeypatch.setattr(ruteo, "AVANCE_CADA_CACHE", 2)
+    pop = pd.DataFrame({"latitud": [29.0, 30.0, 31.0], "longitud": [-111.0] * 3, "poblacion_total": [5, 900, 50]})
+    fac = pd.DataFrame({"clues": ["A", "B"], "latitud": [29.5, 30.5], "longitud": [-111.0, -111.0]})
+    cliente = ClienteFalso()
+    cliente.solo_cache = True
+    with caplog.at_level("INFO", logger="health_data.processing.ruteo"):
+        rutear_con_sakbe(pop, {"primer": fac}, cliente, k=2)
+    avance = [r.getMessage() for r in caplog.records if "desde el caché" in r.getMessage()]
+    assert avance == ["Ruteo desde el caché: 2/3 localidades", "Ruteo desde el caché: 3/3 localidades"]
+
+
 def test_estado_ruteo() -> None:
     ok, sin, pen = ResultadoRuta("ok"), ResultadoRuta("sin_ruta"), ResultadoRuta("pendiente")
     estados = estado_ruteo([ok, ok, sin, pen], [ok, pen, pen, pen])

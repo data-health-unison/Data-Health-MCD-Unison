@@ -61,6 +61,8 @@ VELOCIDADES_KMH = {"primer": (37.0, 49.0, 48.0, 47.0), "segundo": (39.0, 51.0, 5
 CANDIDATOS_POR_NIVEL = 2
 # Siguientes más cercanos que se prueban si SAKBÉ no ubica a un candidato o no da ruta hacia él
 CANDIDATOS_DE_RESPALDO = 3
+# Cada cuántas localidades se informa el avance cuando se rutea solo desde el caché
+AVANCE_CADA_CACHE = 1000
 #Tiempo mínimo de traslado (clínica en la misma localidad)
 TIEMPO_MINIMO_MIN = 3.0
 #Velocidad urbana cuando origen y destino quedan sobre el mismo tramo carretero
@@ -334,7 +336,12 @@ def rutear_con_sakbe(
         for nivel, (indices, tabla) in candidatos_por_nivel.items():
             candidatos = [tabla[j] for j in indices[i]]
             resultados[nivel][i] = mejor_ruta_sakbe(cliente, lats[i], lons[i], candidatos, necesarios=k)
-        if n % 250 == 0 and not cliente.solo_cache:
+        if cliente.solo_cache:
+            # Desde el caché no hay cuota que reportar, pero en Windows con Docker este paso tarda minutos:
+            # sin avance parecería congelado
+            if n % AVANCE_CADA_CACHE == 0 or n == len(orden):
+                log.info("Ruteo desde el caché: %d/%d localidades", n, len(orden))
+        elif n % 250 == 0:
             log.info(
                 "SAKBÉ: %d/%d localidades · %d consultas en esta ejecución · %d restantes hoy",
                 n, len(orden), cliente.consultas_sesion, cliente.consultas_restantes(),

@@ -18,6 +18,11 @@ log = logging.getLogger("health_data.calidad")
 SEVERIDAD_ERROR = "error"
 SEVERIDAD_ADVERTENCIA = "advertencia"
 
+# Una misma tabla se valida varias veces en una corrida: al guardarse, cuando el pipeline revisa las salidas del
+# paso y cuando otro paso la lee (el monitoreo lee las rutas de entrenamiento). Cada advertencia se muestra la
+# primera vez; las repeticiones idénticas van a DEBUG. El pipeline las resume todas al final en "Para revisar".
+_advertencias_mostradas: set[tuple[str, str, str]] = set()
+
 
 @dataclass
 class Comprobacion:
@@ -80,6 +85,11 @@ class ReporteValidacion:
         nivel = logging.DEBUG if comprobacion.paso else (
             logging.ERROR if comprobacion.severidad == SEVERIDAD_ERROR else logging.WARNING
         )
+        if nivel == logging.WARNING:
+            clave = (self.nombre_dataset, comprobacion.nombre, comprobacion.detalle)
+            if clave in _advertencias_mostradas:
+                nivel = logging.DEBUG
+            _advertencias_mostradas.add(clave)
         log.log(nivel, "  [%s] %s · %s: %s", comprobacion.simbolo, self.nombre_dataset, comprobacion.nombre, comprobacion.detalle)
 
     def como_dict(self) -> dict[str, object]:

@@ -8,8 +8,10 @@ import sinteticos as s
 
 from health_data.calidad import (
     SEVERIDAD_ADVERTENCIA,
+    Comprobacion,
     Contexto,
     ErrorDeCalidad,
+    ReporteValidacion,
     guardar_validado,
     validar,
     validar_archivo,
@@ -236,3 +238,16 @@ def test_datos_reales_cumplen_su_contrato(archivo) -> None:
         pytest.skip(f"Falta {archivo}; se genera con `make data`.")
     reporte = validar_archivo(ruta)
     assert reporte.paso, [f"{c.nombre}: {c.detalle}" for c in reporte.errores]
+
+
+def test_una_advertencia_repetida_se_muestra_una_sola_vez(caplog) -> None:
+    """La misma tabla se valida varias veces por corrida; cada advertencia se muestra la primera vez."""
+    aviso = Comprobacion("regla_de_prueba", False, "3 filas raras.", severidad=SEVERIDAD_ADVERTENCIA)
+    otro = Comprobacion("regla_de_prueba", False, "5 filas raras.", severidad=SEVERIDAD_ADVERTENCIA)
+    with caplog.at_level("WARNING", logger="health_data.calidad"):
+        for _ in range(3):
+            ReporteValidacion(nombre_dataset="tabla_de_prueba_avisos.parquet").agregar(aviso)
+        ReporteValidacion(nombre_dataset="tabla_de_prueba_avisos.parquet").agregar(otro)
+    avisos = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(avisos) == 2
+    assert "3 filas raras." in avisos[0] and "5 filas raras." in avisos[1]

@@ -23,6 +23,7 @@ from health_data.niveles import es_primer_nivel, es_segundo_nivel
 from health_data.processing.ruteo import (
     ARCHIVO_POP,
     ARCHIVO_SALUD,
+    AVANCE_CADA_CACHE,
     CANDIDATOS_DE_RESPALDO,
     CANDIDATOS_POR_NIVEL,
     candidatos_mas_cercanos,
@@ -85,6 +86,8 @@ def construir(pop: pd.DataFrame, salud: pd.DataFrame, cliente: ClienteSakbe) -> 
         destinos = salud[es_del_nivel(salud)].reset_index(drop=True)
         indices = candidatos_mas_cercanos(lats, lons, destinos, CANDIDATOS)
         for i, localidad in enumerate(pop.itertuples(index=False)):
+            if (i + 1) % AVANCE_CADA_CACHE == 0 or i + 1 == len(pop):
+                log.info("Rutas de entrenamiento (%s nivel): %d/%d localidades", nivel, i + 1, len(pop))
             for rango, j in enumerate(indices[i], start=1):
                 destino = destinos.iloc[j]
                 medida = _ruta_en_cache(cliente, lats[i], lons[i], float(destino["latitud"]), float(destino["longitud"]))
