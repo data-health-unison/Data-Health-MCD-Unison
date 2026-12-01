@@ -9,17 +9,29 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+## [1.0.0] - 2026-11-30
+
+Entrega final del proyecto. La metodología queda cerrada: a partir de aquí, un cambio que haga las cifras no
+comparables sube el primer número. Esta versión documenta el ciclo de vida de MLOps, publica el tablero en línea,
+cita las fuentes de los umbrales y corrige la descarga con `--forzar`. Las cifras de la tabla final no cambian
+respecto de la 0.3.0. El manifiesto de esta versión está en `reports/manifiestos/v1.0.0.json` y su reporte de
+calidad en `reports/calidad/v1.0.0.md`.
+
 ### Agregado
 
 - Dirección del tablero en línea en el README:
-  <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app>. Muestra los datos de la 0.3.0, bajados
-  del Release.
+  <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app>. Muestra los datos de la última versión
+  publicada, bajados del Release.
 - Documento del ciclo de vida de MLOps (`docs/mlops.md`): el estado de cada etapa con sus evidencias en código,
   resultados versionados, corridas del CI y PRs. No cambia código, datos ni cifras.
 - Fuentes de los umbrales de acceso comprometido, en el README ("Por qué esos umbrales"), en la metodología del
   tablero y en `config/fuentes_health.yaml`. Los 120 min al hospital coinciden con el estándar de 2 horas de la
   Lancet Commission on Global Surgery, y los 60 min al centro de salud son el corte más usado en la literatura,
   sin norma oficial mexicana. Los umbrales no cambian ni las cifras tampoco.
+- En el README, dos precisiones: en México se ha usado un corte más estricto, de 30 min al primer nivel
+  (Salgado-Salgado et al., 2026), y en "Alcance y limitaciones", cuántas localidades tienen como hospital más
+  cercano uno privado: 2,419 (1.05 millones de habitantes), y entre las de acceso comprometido, 389 con 11,330
+  personas. No cambia código, datos ni cifras.
 
 ### Corregido
 
@@ -176,7 +188,8 @@ Ruteo completo del 16 al 18 de octubre de 2026; tabla final con 7,297 localidade
 - 20,520 personas viven a más de 2 horas de un hospital y 9,822 a más de 3.
 - Con un umbral de 90 min al hospital serían 39,835 personas; con 60 min, 99,333.
 
-[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v0.3.0...HEAD
+[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.0
 [0.3.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.3.0
 [0.2.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.2.0
 [0.1.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.1.0

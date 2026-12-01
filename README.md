@@ -294,7 +294,9 @@ Con el ruteo completo (18 de octubre de 2026). Una localidad tiene **acceso comp
 - **60 min al centro de salud.** Es el corte más usado en la literatura de accesibilidad; por ejemplo,
   [Weiss et al. (2020)](https://doi.org/10.1038/s41591-020-1059-1) mide quién llega en una hora a un
   establecimiento de salud con transporte motorizado. No encontramos una norma oficial mexicana que fije un tiempo
-  máximo al primer nivel, así que este umbral es una convención.
+  máximo al primer nivel, así que este umbral es una convención. En México se ha usado un corte más estricto, de
+  30 min a la unidad médica ([Salgado-Salgado et al., 2026](https://doi.org/10.21149/17133)); el nuestro señala
+  solo los casos de mayor aislamiento.
 
 En el tablero los dos umbrales se pueden mover, y el último punto de abajo muestra cuánto cambia el resultado.
 
@@ -447,6 +449,12 @@ El proyecto mide accesibilidad geográfica potencial: el tiempo de traslado en a
 al establecimiento más cercano. No mide costos, calidad, capacidad hospitalaria, disponibilidad de medicamentos,
 transporte público ni el tiempo dentro del establecimiento (espera y atención), que se analizará después. Para
 quien no tiene vehículo, el tiempo real es mayor.
+
+Estar cerca tampoco garantiza atención. Los 917 establecimientos incluyen públicos (576) y privados (341), y el
+análisis no distingue a cuáles puede acudir cada persona. Para 2,419 localidades, con 1.05 millones de habitantes,
+el hospital más cercano es privado; entre las que tienen acceso comprometido son 389, con 11,330 personas, más de
+la mitad. Si solo se contaran los hospitales públicos, no habría menos personas con acceso comprometido, y
+probablemente habría más.
 
 Las 58 localidades sin ruta SAKBÉ en algún nivel (241 habitantes) usan un respaldo con CONEVAL, que es una
 aproximación, y se excluyen 3 localidades de la Isla del Tiburón sin acceso por carretera. Los resultados
