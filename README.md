@@ -33,8 +33,11 @@ Qué hace cada paso:
    - corre el pipeline, que procesa, valida cada tabla contra su contrato de calidad y deja la tabla final, el
      manifiesto y el reporte de calidad en `data/processed/`.
 
-   Tarda unos minutos, según la conexión. Termina con "Resultado: OK, con advertencias" y código 0; si algo no
-   cumple su contrato, termina con código 1 y dice qué.
+   Termina con "Resultado: OK, con advertencias" y código 0; si algo no cumple su contrato, termina con código 1 y
+   dice qué. En las pruebas tardó unos 3 minutos en una Mac y unos 10 en Windows 11, sin contar la primera
+   construcción de la imagen (unos 9 minutos en la Mac). En Windows lo más lento son el ruteo y las rutas de
+   entrenamiento, que leen el caché de SAKBÉ a través de la carpeta compartida entre Windows y Docker; cada paso
+   informa su avance.
 3. `docker compose up app` levanta el tablero. `docker compose down` lo detiene.
 
 El resultado esperado: 7,297 localidades y 21,560 personas con acceso comprometido (las cifras de la sección
