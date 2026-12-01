@@ -476,3 +476,6 @@ revisan los contratos en cada `make data`.
 ## Equipo
 
 Proyecto académico de la Maestría en Ciencia de Datos de la Universidad de Sonora.
+
+Parte del código y de la documentación se desarrolló con apoyo de [Claude Code](https://www.anthropic.com/claude-code)
+(Anthropic). Las decisiones del proyecto fueron del equipo, que revisó y verificó cada resultado.

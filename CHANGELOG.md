@@ -16,6 +16,7 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
   la deriva. No cambia código, datos ni cifras.
 - La sección "Flujo de datos" del README es ahora un diagrama del flujo completo, de las fuentes al tablero, con
   la etapa de MLOps de cada paso (`docs/figuras/flujo.png`, editable en `flujo.html`).
+- El README reconoce el apoyo de Claude Code (Anthropic) en el código y la documentación.
 
 ## [1.0.1] - 2026-11-30
 
