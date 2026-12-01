@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#fff}
+  svg{display:block;font-family:"Helvetica Neue",Arial,sans-serif}
+  .t{font-size:19px;font-weight:700;fill:#1f2933}
+  .s{font-size:14.5px;fill:#3e4c59}
+  .e{font-size:12.5px;font-weight:700;fill:#fff}
+  .lbl{font-size:15px;fill:#52606d;font-weight:600}
+  .h{font-size:26px;font-weight:700;fill:#1f2933}
+  .sub{font-size:16px;fill:#52606d}
+</style></head><body>
+<svg width="1600" height="1010" viewBox="0 0 1600 1010" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7b8794"/>
+    </marker>
+  </defs>
+
+  <text x="40" y="44" class="h">De las fuentes públicas al tablero en línea</text>
+  <text x="40" y="72" class="sub">Cada paso valida lo que produce y queda registrado; un solo comando (make data) lo corre todo.</text>
+
+  <!-- Marco Docker -->
+  <rect x="40" y="98" width="1520" height="760" rx="18" fill="#f7f9fb" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="9 7"/>
+  <text x="62" y="128" class="lbl">🐳 Docker · la misma imagen en cualquier computadora y en el CI (etapa 7)</text>
+
+  <!-- Encabezados de fila -->
+  <text x="62" y="172" class="lbl">DATOS</text>
+  <text x="62" y="436" class="lbl">MODELO</text>
+  <text x="62" y="680" class="lbl">PUBLICACIÓN</text>
+
+  <!-- ===== Fila de datos (azul) ===== -->
+  <g>
+    <rect x="70" y="184" width="262" height="150" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2"/>
+    <text x="90" y="218" class="t">Fuentes públicas</text>
+    <text x="90" y="248" class="s">ITER 2020 · CLUES</text>
+    <text x="90" y="270" class="s">Marco Geoestadístico</text>
+    <text x="90" y="292" class="s">CONEVAL · API SAKBÉ</text>
+    <text x="90" y="314" class="s">(INEGI y Secretaría de Salud)</text>
+  </g>
+  <g>
+    <rect x="372" y="184" width="262" height="150" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2"/>
+    <rect x="566" y="172" width="56" height="24" rx="12" fill="#4a90d9"/><text x="580" y="189" class="e">E2</text>
+    <text x="392" y="218" class="t">Descarga con huella</text>
+    <text x="392" y="248" class="s">make download</text>
+    <text x="392" y="270" class="s">huella SHA-256 por archivo</text>
+    <text x="392" y="292" class="s">se detiene si una fuente</text>
+    <text x="392" y="314" class="s">cambió sin avisar</text>
+  </g>
+  <g>
+    <rect x="674" y="184" width="262" height="150" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2"/>
+    <rect x="852" y="172" width="74" height="24" rx="12" fill="#4a90d9"/><text x="864" y="189" class="e">E3·E4</text>
+    <text x="694" y="218" class="t">Procesar y validar</text>
+    <text x="694" y="248" class="s">contrato pandera por tabla</text>
+    <text x="694" y="270" class="s">error: no se guarda</text>
+    <text x="694" y="292" class="s">advertencia: se reporta</text>
+    <text x="694" y="314" class="s">uniones por cvegeo</text>
+  </g>
+  <g>
+    <rect x="976" y="184" width="262" height="150" rx="12" fill="#e8f1fb" stroke="#4a90d9" stroke-width="2"/>
+    <rect x="1170" y="172" width="56" height="24" rx="12" fill="#4a90d9"/><text x="1184" y="189" class="e">E4</text>
+    <text x="996" y="218" class="t">Ruteo</text>
+    <text x="996" y="248" class="s">rutas SAKBÉ desde el caché</text>
+    <text x="996" y="270" class="s">publicado (sin tokens)</text>
+    <text x="996" y="292" class="s">respaldo CONEVAL</text>
+    <text x="996" y="314" class="s">para 58 localidades</text>
+  </g>
+  <g>
+    <rect x="1278" y="184" width="262" height="150" rx="12" fill="#dbeafa" stroke="#2f6fb5" stroke-width="2.5"/>
+    <text x="1298" y="218" class="t">Tabla final</text>
+    <text x="1298" y="248" class="s">7,297 localidades</text>
+    <text x="1298" y="270" class="s">tiempo al centro de salud</text>
+    <text x="1298" y="292" class="s">y al hospital</text>
+    <text x="1298" y="314" class="s" font-weight="700">21,560 con acceso compr.</text>
+  </g>
+  <line x1="332" y1="259" x2="368" y2="259" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="634" y1="259" x2="670" y2="259" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="936" y1="259" x2="972" y2="259" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="1238" y1="259" x2="1274" y2="259" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+
+  <!-- ===== Fila del modelo (verde) ===== -->
+  <g>
+    <rect x="372" y="448" width="262" height="150" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2"/>
+    <text x="392" y="482" class="t">Rutas de entrenamiento</text>
+    <text x="392" y="512" class="s">29,921 rutas medidas</text>
+    <text x="392" y="534" class="s">por SAKBÉ, del caché</text>
+    <text x="392" y="556" class="s">con su propio contrato</text>
+  </g>
+  <g>
+    <rect x="674" y="448" width="262" height="150" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2"/>
+    <rect x="868" y="436" width="56" height="24" rx="12" fill="#3c9a5f"/><text x="882" y="453" class="e">E8</text>
+    <text x="694" y="482" class="t">Modelo</text>
+    <text x="694" y="512" class="s">gradient boosting</text>
+    <text x="694" y="534" class="s">validación por municipio</text>
+    <text x="694" y="556" class="s">MLflow · alias campeon</text>
+    <text x="694" y="578" class="s">exportado a git</text>
+  </g>
+  <g>
+    <rect x="976" y="448" width="262" height="150" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2"/>
+    <rect x="1170" y="436" width="56" height="24" rx="12" fill="#3c9a5f"/><text x="1180" y="453" class="e">E10</text>
+    <text x="996" y="482" class="t">Monitoreo</text>
+    <text x="996" y="512" class="s">deriva por variable (PSI)</text>
+    <text x="996" y="534" class="s">desempeño con rutas</text>
+    <text x="996" y="556" class="s">nuevas · avisa si hay</text>
+    <text x="996" y="578" class="s">que reentrenar</text>
+  </g>
+  <g>
+    <rect x="1278" y="448" width="262" height="150" rx="12" fill="#e6f4ea" stroke="#3c9a5f" stroke-width="2"/>
+    <text x="1298" y="482" class="t">Simulación</text>
+    <text x="1298" y="512" class="s">¿y si se abre un hospital</text>
+    <text x="1298" y="534" class="s">aquí? · ranking de</text>
+    <text x="1298" y="556" class="s">ubicaciones</text>
+    <text x="1298" y="578" class="s">(Ónavas: 7,509 personas)</text>
+  </g>
+  <!-- ruteo (caché) -> rutas de entrenamiento -->
+  <path d="M1107,334 V392 H503 V444" fill="none" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <text x="560" y="384" class="s">el mismo caché de SAKBÉ</text>
+  <line x1="634" y1="523" x2="670" y2="523" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="936" y1="523" x2="972" y2="523" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <!-- modelo -> simulación (por debajo) -->
+  <path d="M805,598 V622 H1350 V602" fill="none" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <!-- tabla final -> simulación -->
+  <line x1="1409" y1="334" x2="1409" y2="444" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+
+  <!-- ===== Fila de publicación (naranja) ===== -->
+  <g>
+    <rect x="372" y="692" width="262" height="138" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2"/>
+    <rect x="566" y="680" width="56" height="24" rx="12" fill="#d9822b"/><text x="580" y="697" class="e">E5</text>
+    <text x="392" y="726" class="t">Git y versiones</text>
+    <text x="392" y="756" class="s">todo entra por PR</text>
+    <text x="392" y="778" class="s">versionado semántico</text>
+    <text x="392" y="800" class="s">CHANGELOG por versión</text>
+  </g>
+  <g>
+    <rect x="674" y="692" width="262" height="138" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2"/>
+    <rect x="852" y="680" width="74" height="24" rx="12" fill="#d9822b"/><text x="864" y="697" class="e">E3·E4</text>
+    <text x="694" y="726" class="t">Constancia</text>
+    <text x="694" y="756" class="s">manifiesto: commit y</text>
+    <text x="694" y="778" class="s">huellas de cada archivo</text>
+    <text x="694" y="800" class="s">reporte de calidad</text>
+  </g>
+  <g>
+    <rect x="976" y="692" width="262" height="138" rx="12" fill="#fdf1e4" stroke="#d9822b" stroke-width="2"/>
+    <text x="996" y="726" class="t">Release</text>
+    <text x="996" y="756" class="s">tag fijo · caché de SAKBÉ</text>
+    <text x="996" y="778" class="s">paquete de datos del</text>
+    <text x="996" y="800" class="s">tablero, con su huella</text>
+  </g>
+  <g>
+    <rect x="1278" y="692" width="262" height="138" rx="12" fill="#fbe3c8" stroke="#b8651b" stroke-width="2.5"/>
+    <rect x="1472" y="680" width="56" height="24" rx="12" fill="#b8651b"/><text x="1486" y="697" class="e">E9</text>
+    <text x="1298" y="726" class="t">Tablero en línea</text>
+    <text x="1298" y="756" class="s">Streamlit Community</text>
+    <text x="1298" y="778" class="s">Cloud · 7 vistas</text>
+    <text x="1298" y="800" class="s">verifica la huella al bajar</text>
+  </g>
+  <line x1="634" y1="761" x2="670" y2="761" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="936" y1="761" x2="972" y2="761" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <line x1="1238" y1="761" x2="1274" y2="761" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+  <!-- simulación -> tablero -->
+  <line x1="1430" y1="598" x2="1430" y2="688" stroke="#7b8794" stroke-width="2.5" marker-end="url(#f)"/>
+
+  <!-- Columna izquierda: make data / reproducir -->
+  <rect x="70" y="448" width="262" height="150" rx="12" fill="#ffffff" stroke="#9aa5b1" stroke-width="2"/>
+  <text x="90" y="482" class="t">make data</text>
+  <text x="90" y="512" class="s">un solo comando corre</text>
+  <text x="90" y="534" class="s">todo el pipeline, en</text>
+  <text x="90" y="556" class="s">orden y con contratos</text>
+  <rect x="70" y="692" width="262" height="138" rx="12" fill="#ffffff" stroke="#9aa5b1" stroke-width="2"/>
+  <text x="90" y="726" class="t">reproducir</text>
+  <text x="90" y="756" class="s">desde cero y sin tokens</text>
+  <text x="90" y="778" class="s">≈3 min en Mac</text>
+  <text x="90" y="800" class="s">≈10 min en Windows 11</text>
+
+  <!-- CI -->
+  <rect x="40" y="882" width="1520" height="96" rx="14" fill="#eef0f4" stroke="#616e7c" stroke-width="2"/>
+  <rect x="62" y="900" width="56" height="24" rx="12" fill="#616e7c"/><text x="76" y="917" class="e">E6</text>
+  <text x="134" y="918" class="t">GitHub Actions en cada pull request</text>
+  <text x="134" y="950" class="s">«Pruebas y lint»: Ruff y 328 pruebas con datos sintéticos  ·  «Imagen de Docker»: construye la imagen, corre las pruebas dentro y comprueba que el tablero responde  ·  sin CI en verde no se fusiona</text>
+</svg>
+</body></html>

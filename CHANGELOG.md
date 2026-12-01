@@ -9,6 +9,14 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `docs/mlops.md` describe el estado de la versión 1.0.1: manifiesto y reporte de calidad de la 1.0.1, tags y PRs
+  hasta el #60, la prueba de reproducción en Windows (issue #46) y las pruebas que muestran que el monitor detecta
+  la deriva. No cambia código, datos ni cifras.
+- La sección "Flujo de datos" del README es ahora un diagrama del flujo completo, de las fuentes al tablero, con
+  la etapa de MLOps de cada paso (`docs/figuras/flujo.png`, editable en `flujo.html`).
+
 ## [1.0.1] - 2026-11-30
 
 Corrige los hallazgos de la prueba de reproducción en Windows 11 (issue #46), que se hizo sobre la 1.0.0 y dio

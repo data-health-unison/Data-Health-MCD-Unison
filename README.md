@@ -90,19 +90,11 @@ Cada fuente tiene su diccionario en `references/`. Las descargas quedan registra
 
 ## Flujo de datos
 
-```text
-Fuentes
-  ↓
-data/raw        Datos originales
-  ↓
-data/interim    Datos limpios y validados
-  ↓
-Routing         Distancias y tiempos
-  ↓
-data/processed  Dataset final por localidad
-  ↓
-Streamlit       Mapas e indicadores
-```
+![Flujo del proyecto: de las fuentes públicas al tablero en línea](docs/figuras/flujo.png)
+
+Cada paso valida lo que produce y queda registrado; `make data` lo corre todo. Las etiquetas E2…E10 son las etapas
+de MLOps que documenta [docs/mlops.md](docs/mlops.md). La figura se edita en `docs/figuras/flujo.html` y se exporta
+a PNG con un navegador.
 
 ## Estructura
 
