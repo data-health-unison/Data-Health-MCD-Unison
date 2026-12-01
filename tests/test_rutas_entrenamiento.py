@@ -86,6 +86,20 @@ def test_sin_rutas_en_cache_queda_vacia() -> None:
     assert tabla.empty and list(tabla.columns) == rutas_entrenamiento.COLUMNAS_SALIDA
 
 
+
+def test_informa_el_avance_por_nivel(monkeypatch, caplog) -> None:
+    """Lee solo del caché y en Windows con Docker tarda minutos: informa el avance para no parecer congelado."""
+    monkeypatch.setattr(rutas_entrenamiento, "AVANCE_CADA_CACHE", 1)
+    with caplog.at_level("INFO", logger="health_data.processing.rutas_entrenamiento"):
+        rutas_entrenamiento.construir(_pop(), _salud(), ClienteFalso({}, {}))
+    assert [r.getMessage() for r in caplog.records] == [
+        "Rutas de entrenamiento (primer nivel): 1/2 localidades",
+        "Rutas de entrenamiento (primer nivel): 2/2 localidades",
+        "Rutas de entrenamiento (segundo nivel): 1/2 localidades",
+        "Rutas de entrenamiento (segundo nivel): 2/2 localidades",
+    ]
+
+
 def test_usa_los_mismos_candidatos_que_el_ruteo() -> None:
     assert rutas_entrenamiento.CANDIDATOS == ruteo.CANDIDATOS_POR_NIVEL + ruteo.CANDIDATOS_DE_RESPALDO == CANDIDATOS_RUTEO
 
