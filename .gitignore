@@ -36,6 +36,9 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
+# Configuración local de Claude Code (cada quien la suya)
+.claude/
+
 # ============================================================
 # Jupyter
 # ============================================================

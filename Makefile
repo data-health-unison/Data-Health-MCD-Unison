@@ -72,9 +72,10 @@ monitorear: install
 paquete-tablero: install
 	PYTHONPATH=src $(PY) -m health_data.paquete_tablero crear
 
-# La interfaz no viene en mlflow-skinny: se instala aparte, solo en local (pip install mlflow)
+# La interfaz no viene en mlflow-skinny: se instala aparte, solo en local (pip install mlflow).
+# Puerto 5050 porque en macOS el 5000 lo ocupa AirPlay.
 mlflow-ui:
-	$(VENV)/bin/mlflow ui --backend-store-uri sqlite:///models/mlflow/mlflow.db --port 5000
+	$(VENV)/bin/mlflow ui --backend-store-uri sqlite:///models/mlflow/mlflow.db --port 5050
 
 reprocesar: install
 	PYTHONPATH=src $(PY) -m health_data.pipeline --reprocesar
