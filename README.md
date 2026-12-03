@@ -6,6 +6,9 @@ Proyecto de ciencia de datos para identificar localidades de Sonora con mayores 
 
 **Tablero en línea:** <https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app> (datos de la última versión publicada).
 
+**Artículo en Medium (en inglés):** [Who lives far from a hospital in Sonora? An MLOps project](https://medium.com/@victorhugomorenocoronado/who-lives-far-from-a-hospital-in-sonora-an-mlops-project-dbe90fe2caa8). Cuenta el
+proyecto completo: el problema, los datos, el modelo y cada etapa de MLOps.
+
 ## Ruta corta: reproducirlo desde cero
 
 Solo se necesita [Docker](https://docs.docker.com/get-docker/) (con Docker Compose) y conexión a internet. No hace
@@ -203,7 +206,7 @@ make entrenar                          # o: docker compose run --rm app python -
   un error medio de 9.4 min (la fórmula, 13.9). En rutas de más de 60 km, el acierto sube de 74 % a 86 %.
 - **Registro:** cada entrenamiento queda en MLflow (experimento y Registro de Modelos `tiempo_traslado`, en
   `models/mlflow/`, fuera de git). Para ver la interfaz, se instala aparte el MLflow completo (`pip install mlflow`)
-  y se corre `make mlflow-ui`.
+  y se corre `make mlflow-ui`, que la abre en http://localhost:5050.
 - **Exportación:** el ganador queda en [models/tiempo_traslado/](models/tiempo_traslado/), en git, con sus métricas
   y su [ficha](models/tiempo_traslado/FICHA.md): qué hace, cómo se evaluó, sus resultados por nivel y por
   distancia, y sus limitaciones. El tablero lo carga de ahí, sin MLflow.
