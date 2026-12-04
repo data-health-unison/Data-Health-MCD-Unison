@@ -2,7 +2,7 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install venv reproducir entrenar monitorear mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+.PHONY: help install install-datos venv reproducir entrenar monitorear mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
         docker-build docker-reproducir docker-entrenar docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
@@ -10,6 +10,7 @@ PY     := $(VENV)/bin/python
 help:
 	@echo "Comandos locales:"
 	@echo "  make install       Crea el entorno e instala dependencias"
+	@echo "  make install-datos Instala DVC para versionar los datos crudos (solo el equipo)"
 	@echo "  make reproducir    Reproduce todo desde cero: baja el caché de SAKBÉ publicado y corre el pipeline"
 	@echo "  make data          Ejecuta el pipeline"
 	@echo "  make entrenar      Entrena y evalúa el modelo de tiempo de traslado, lo registra en MLflow y lo exporta"
@@ -56,6 +57,9 @@ install: venv
 	$(PY) -m pip install --upgrade pip
 	$(PY) -m pip install -r requirements.txt
 	PYTHONPATH=src $(PY) -m health_data.visualization.exportar
+
+install-datos: install
+	$(PY) -m pip install -r requirements-datos.txt
 
 reproducir: install
 	PYTHONPATH=src $(PY) -m health_data.reproducir

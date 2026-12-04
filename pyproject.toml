@@ -7,13 +7,14 @@ name = "health-data"
 description = "Accesibilidad geográfica a servicios de salud de primer y segundo nivel en Sonora."
 readme = "README.md"
 requires-python = ">=3.11"
-# La versión sale de src/health_data/__init__.py y las dependencias de requirements.txt,
-# para que cada dato viva en un solo lugar.
-dynamic = ["version", "dependencies"]
+# La versión sale de src/health_data/__init__.py y las dependencias de requirements.txt
+# (las de versionar los crudos, de requirements-datos.txt), para que cada dato viva en un solo lugar.
+dynamic = ["version", "dependencies", "optional-dependencies"]
 
 [tool.setuptools.dynamic]
 version = { attr = "health_data.__version__" }
 dependencies = { file = ["requirements.txt"] }
+optional-dependencies.datos = { file = ["requirements-datos.txt"] }
 
 [tool.setuptools.packages.find]
 where = ["src"]
