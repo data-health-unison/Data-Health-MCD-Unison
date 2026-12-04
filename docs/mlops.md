@@ -68,8 +68,8 @@ SHA-256; si un crudo ya existe y su huella no coincide con la registrada, la des
 
 Los crudos se versionan con DVC. Git guarda un puntero por crudo (`data/raw/<archivo>.dvc`, con su huella MD5 y su
 tamaño), así que cada commit y cada tag fijan los crudos exactos con que se obtuvieron las cifras. Los archivos viven
-en un almacén que cada integrante configura en su máquina (`make configurar-almacen`, fuera de git); el del equipo es
-una carpeta compartida de Google Drive. `make versionar-crudos` solo actualiza un puntero si el crudo tiene la huella
+en un almacén que cada integrante configura en su máquina (`make configurar-almacen`, fuera de git); la copia del
+equipo está en una carpeta compartida de Google Drive. `make versionar-crudos` solo actualiza un puntero si el crudo tiene la huella
 SHA-256 registrada, y `make bajar-crudos` comprueba lo que baja contra el catálogo del mismo commit. El público no
 necesita el almacén: `make download` y `make reproducir` siguen bajando de los sitios oficiales.
 

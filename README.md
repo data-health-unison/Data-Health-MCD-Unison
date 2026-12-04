@@ -254,27 +254,34 @@ descargar; si su huella no coincide con la registrada, se detiene.
 
 Los crudos no están en git, pero su versión sí: cada uno tiene un puntero de [DVC](https://dvc.org) en
 `data/raw/<archivo>.dvc` con su huella y su tamaño. Así cada commit y cada tag fijan con qué crudos exactos se
-obtuvieron las cifras. Los archivos viven en un almacén que cada quien configura en su máquina; el del equipo es una
-carpeta compartida de Google Drive, sincronizada con Google Drive para escritorio.
+obtuvieron las cifras. Los archivos viven en un almacén de DVC: una carpeta local que cada quien configura en su
+máquina. La copia del equipo es la carpeta `dvc` en la carpeta compartida de Google Drive, que se sube y se baja a mano
+desde el navegador.
 
 Para reproducir el proyecto no hace falta: sin almacén, `make download` y `make reproducir` bajan los crudos de los
 sitios oficiales y los verifican con su huella SHA-256.
 
 ```bash
 make install-datos                                         # instala DVC (una vez)
-make configurar-almacen RUTA="<carpeta del equipo>/dvc"    # una vez por máquina
+make configurar-almacen RUTA="$HOME/almacen-crudos/dvc"    # una vez por máquina
 make bajar-crudos       # baja los crudos exactos del commit en el que estás y verifica sus huellas
 make subir-crudos       # sube al almacén los crudos de los punteros actuales
 make versionar-crudos   # tras descargar una edición nueva, actualiza los punteros
 ```
 
-- La ruta del almacén queda en `.dvc/config.local`, fuera de git. En Mac, la carpeta de Drive aparece en
-  `~/Library/CloudStorage/GoogleDrive-<cuenta>/Mi unidad/` después de agregarla con "Agregar acceso directo a Mi
-  unidad"; en Windows, en la unidad que crea Google Drive (por ejemplo `G:\Mi unidad\`). También sirve cualquier
-  otro almacén de DVC (`s3://`, `gs://`, `azure://`), instalando su complemento, por ejemplo `pip install "dvc[s3]"`.
-- Al cambiar de edición una fuente: se descarga, `make versionar-crudos` revisa que el crudo tenga la huella
-  registrada y actualiza su puntero, se hace commit de `data/raw/*.dvc` y `catalog/ingestions.csv`, y
-  `make subir-crudos`. Las pruebas fallan si un crudo del catálogo no tiene su puntero al día.
+- La ruta del almacén queda en `.dvc/config.local`, fuera de git. También sirve cualquier otro almacén de DVC
+  (`s3://`, `gs://`, `azure://`), instalando su complemento, por ejemplo `pip install "dvc[s3]"`.
+- Para obtener los crudos del equipo: en Drive se descarga la carpeta `dvc` (sale como zip), se descomprime en
+  `~/almacen-crudos/`, y `make configurar-almacen` y `make bajar-crudos`.
+- La carpeta `dvc` de Drive es la copia de referencia; DVC guarda cada archivo por su huella, así que no se renombra
+  ni se reorganiza. Al cambiar de edición una fuente:
+  1. Bajar la carpeta `dvc` de Drive, para tener también las versiones anteriores.
+  2. Descargar la edición nueva y correr `make versionar-crudos`, que revisa que el crudo tenga la huella
+     registrada y actualiza su puntero.
+  3. Commit de `data/raw/*.dvc` y `catalog/ingestions.csv`, y `make subir-crudos`.
+  4. En Drive, reemplazar la carpeta `dvc` por la local (Nuevo → Subir carpeta).
+
+  Las pruebas fallan si un crudo del catálogo no tiene su puntero al día.
 - Para volver a los crudos de una versión anterior: `git switch --detach vX.Y.Z` y `make bajar-crudos`. Los
   punteros existen desde la 1.1.0; los crudos que tienen son los mismos de la 1.0.1 (mismas huellas que su
   manifiesto).

@@ -4,8 +4,8 @@ Git guarda un puntero por crudo (data/raw/<archivo>.dvc) con su huella y tamaño
 un almacén que cada quien configura en su máquina (.dvc/config.local, fuera de git). Así cada commit y
 cada tag fijan exactamente qué crudos se usaron, sin subir datos al repositorio.
 
-- ``make configurar-almacen RUTA=...``: apunta DVC al almacén. Lo más sencillo es la carpeta compartida
-  del equipo en Google Drive para escritorio (o OneDrive, Dropbox); también acepta s3://, gs://, etc.
+- ``make configurar-almacen RUTA=...``: apunta DVC al almacén, una carpeta local (su copia de referencia se sube
+  a mano a la carpeta compartida del equipo en Google Drive); también acepta s3://, gs://, etc.
 - ``make versionar-crudos``: después de descargar una versión nueva de una fuente, revisa que cada crudo
   vigente de catalog/ingestions.csv tenga la huella registrada y actualiza su puntero.
 - ``make subir-crudos``: sube al almacén los crudos de los punteros actuales.
@@ -144,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     almacen = sub.add_parser("almacen", help="Configura el almacén en esta máquina.")
     almacen.add_argument(
         "ruta",
-        help="Carpeta (p. ej. la compartida en Google Drive) o s3://, gs://, ...",
+        help="Carpeta local (p. ej. ~/almacen-crudos/dvc) o s3://, gs://, ...",
     )
     sub.add_parser("versionar", help="Actualiza los punteros de los crudos vigentes.")
     sub.add_parser("subir", help="Sube los crudos al almacén.")
