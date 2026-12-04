@@ -5,6 +5,7 @@
 
 .venv
 .tools
+.dvc
 
 __pycache__
 *.py[cod]

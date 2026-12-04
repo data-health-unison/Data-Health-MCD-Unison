@@ -1,0 +1,5 @@
+outs:
+- md5: db5bb3c85115f010c64762840e1d600a
+  size: 12310059
+  hash: md5
+  path: coneval_gacp2020_localidades.zip
