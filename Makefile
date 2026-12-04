@@ -2,7 +2,7 @@ PYTHON ?= $(shell which python3.12 2>/dev/null || which python3)
 VENV   := .venv
 PY     := $(VENV)/bin/python
 
-.PHONY: help install install-datos venv reproducir entrenar monitorear mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe app test lint fmt clean clean-data \
+.PHONY: help install install-datos venv reproducir entrenar monitorear mlflow-ui paquete-tablero data reprocesar validar reporte docs-calidad rutas download respaldo-sakbe restaurar-sakbe configurar-almacen versionar-crudos subir-crudos bajar-crudos app test lint fmt clean clean-data \
         docker-build docker-reproducir docker-entrenar docker-app docker-data docker-reprocesar docker-validar docker-rutas docker-download docker-respaldo-sakbe \
         docker-restaurar-sakbe docker-test docker-lint \
         docker-shell docker-down
@@ -25,6 +25,10 @@ help:
 	@echo "  make download      Descarga una fuente (FUENTE=SALUD-001)"
 	@echo "  make respaldo-sakbe  Respalda el caché de SAKBÉ en data/respaldos/"
 	@echo "  make restaurar-sakbe Restaura el último respaldo publicado (o ARCHIVO=ruta/al/respaldo.sqlite.gz)"
+	@echo "  make configurar-almacen RUTA=...  Apunta DVC al almacén de los crudos en esta máquina (equipo)"
+	@echo "  make versionar-crudos  Actualiza los punteros de DVC tras descargar crudos nuevos"
+	@echo "  make subir-crudos      Sube los crudos al almacén"
+	@echo "  make bajar-crudos      Baja los crudos exactos de este commit y verifica sus huellas"
 	@echo "  make app           Levanta el tablero Streamlit"
 	@echo "  make test          Ejecuta las pruebas"
 	@echo "  make lint          Revisa el código con Ruff"
@@ -104,6 +108,20 @@ respaldo-sakbe: install
 
 restaurar-sakbe: install
 	PYTHONPATH=src $(PY) -m health_data.ingestion.respaldo_sakbe restaurar $(if $(ARCHIVO),"$(ARCHIVO)") $(if $(FORZAR),--forzar)
+
+# Versionado de los crudos con DVC (solo el equipo; requiere make install-datos)
+configurar-almacen:
+	@test -n "$(RUTA)" || { echo 'Falta la ruta: make configurar-almacen RUTA="/ruta/a/la/carpeta/del/equipo/dvc"'; exit 1; }
+	PYTHONPATH=src $(PY) -m health_data.ingestion.versionado almacen "$(RUTA)"
+
+versionar-crudos:
+	PYTHONPATH=src $(PY) -m health_data.ingestion.versionado versionar
+
+subir-crudos:
+	PYTHONPATH=src $(PY) -m health_data.ingestion.versionado subir
+
+bajar-crudos:
+	PYTHONPATH=src $(PY) -m health_data.ingestion.versionado bajar
 
 app: install
 	PYTHONPATH=src $(VENV)/bin/streamlit run app.py
