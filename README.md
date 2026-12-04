@@ -89,7 +89,8 @@ Los resultados se relacionarán con población, edad, discapacidad, movilidad y 
 - **GACP 2020, CONEVAL:** grado de aislamiento de las localidades; respaldo cuando SAKBÉ no encuentra ruta.
 
 Cada fuente tiene su diccionario en `references/`. Las descargas quedan registradas, con su huella SHA-256, en
-`catalog/ingestions.csv`, y descritas en `references/fuentes_descargadas.md`.
+`catalog/ingestions.csv`, y descritas en `references/fuentes_descargadas.md`. Además, cada crudo tiene un puntero de
+DVC que fija su versión exacta en cada commit (ver [Versionado de los crudos](#versionado-de-los-crudos-equipo)).
 
 ## Flujo de datos
 
@@ -120,6 +121,7 @@ Data-Health-MCD-Unison/
 ├── Dockerfile
 ├── docker-compose.yml
 ├── requirements.txt
+├── requirements-datos.txt   # DVC, para versionar los crudos (equipo)
 └── README.md
 ```
 
@@ -248,6 +250,35 @@ make docker-download FUENTE=SALUD-001   # con Docker
 La descarga se valida y queda registrada en `catalog/ingestions.csv`. Si el archivo ya existe, no se vuelve a
 descargar; si su huella no coincide con la registrada, se detiene.
 
+### Versionado de los crudos (equipo)
+
+Los crudos no están en git, pero su versión sí: cada uno tiene un puntero de [DVC](https://dvc.org) en
+`data/raw/<archivo>.dvc` con su huella y su tamaño. Así cada commit y cada tag fijan con qué crudos exactos se
+obtuvieron las cifras. Los archivos viven en un almacén que cada quien configura en su máquina; el del equipo es una
+carpeta compartida de Google Drive, sincronizada con Google Drive para escritorio.
+
+Para reproducir el proyecto no hace falta: sin almacén, `make download` y `make reproducir` bajan los crudos de los
+sitios oficiales y los verifican con su huella SHA-256.
+
+```bash
+make install-datos                                         # instala DVC (una vez)
+make configurar-almacen RUTA="<carpeta del equipo>/dvc"    # una vez por máquina
+make bajar-crudos       # baja los crudos exactos del commit en el que estás y verifica sus huellas
+make subir-crudos       # sube al almacén los crudos de los punteros actuales
+make versionar-crudos   # tras descargar una edición nueva, actualiza los punteros
+```
+
+- La ruta del almacén queda en `.dvc/config.local`, fuera de git. En Mac, la carpeta de Drive aparece en
+  `~/Library/CloudStorage/GoogleDrive-<cuenta>/Mi unidad/` después de agregarla con "Agregar acceso directo a Mi
+  unidad"; en Windows, en la unidad que crea Google Drive (por ejemplo `G:\Mi unidad\`). También sirve cualquier
+  otro almacén de DVC (`s3://`, `gs://`, `azure://`), instalando su complemento, por ejemplo `pip install "dvc[s3]"`.
+- Al cambiar de edición una fuente: se descarga, `make versionar-crudos` revisa que el crudo tenga la huella
+  registrada y actualiza su puntero, se hace commit de `data/raw/*.dvc` y `catalog/ingestions.csv`, y
+  `make subir-crudos`. Las pruebas fallan si un crudo del catálogo no tiene su puntero al día.
+- Para volver a los crudos de una versión anterior: `git switch --detach vX.Y.Z` y `make bajar-crudos`. Los
+  punteros existen desde la 1.1.0; los crudos que tienen son los mismos de la 1.0.1 (mismas huellas que su
+  manifiesto).
+
 ### Ejecutar las pruebas
 
 ```powershell
@@ -341,6 +372,7 @@ automóvil en condiciones óptimas.
 - [x] Indicadores de accesibilidad y vulnerabilidad (`src/health_data/analisis.py` y `notebooks/2.0-dd-analisis-accesibilidad.ipynb`).
 - [x] Revisión manual de coordenadas de CLUES (58 verificadas, 12 fuera de operación).
 - [x] Registro de descargas con huella SHA-256 (`catalog/ingestions.csv`).
+- [x] Versionado de los crudos con DVC y almacén del equipo (`data/raw/*.dvc`).
 - [x] Validación de la estimación por línea recta y del respaldo CONEVAL contra las rutas reales.
 - [x] Diccionario de la tabla final (`references/diccionario_accesibilidad_localidades.md`).
 - [x] Estimación por línea recta recalibrada con las rutas de Sonora (solo es el último recurso).

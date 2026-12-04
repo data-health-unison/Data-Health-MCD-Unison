@@ -9,6 +9,16 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Agregado
+
+- Versionado de los crudos con DVC (etapa 2 de MLOps, que pasa a *Implementada*). Cada crudo tiene un puntero en
+  git (`data/raw/*.dvc`) con su huella, y los archivos viven en el almacén del equipo, que cada quien configura en
+  su máquina. Comandos nuevos: `make install-datos`, `configurar-almacen`, `versionar-crudos`, `subir-crudos` y
+  `bajar-crudos`. DVC va aparte, en `requirements-datos.txt`: la imagen de Docker y la reproducción desde cero no
+  cambian. Los punteros fijan los mismos crudos de la 1.0.1; no cambian datos ni cifras.
+- Pruebas del versionado: cada crudo vigente del catálogo tiene su puntero, los crudos locales son los de los
+  punteros y no se versiona un crudo cuya huella no sea la registrada.
+
 ### Cambiado
 
 - `docs/mlops.md` describe el estado de la versión 1.0.1: manifiesto y reporte de calidad de la 1.0.1, tags y PRs
