@@ -9,6 +9,12 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+### Cambiado
+
+- `docs/mlops.md` describe el estado de la versión 1.1.0: manifiesto y reporte de calidad de la 1.1.0, tags,
+  PRs y paquetes del tablero hasta el #64, y el PR #63 como evidencia del versionado de los crudos. No cambia
+  código, datos ni cifras.
+
 ## [1.1.0] - 2026-12-04
 
 Implementa la etapa 2 de MLOps (obtención y versionado de datos): los cuatro crudos quedan versionados con DVC,

@@ -14,12 +14,11 @@ regenerarse y decir con qué código, con qué datos y con qué calidad se obtuv
 
 Alcance de esta revisión:
 
-- Estado de `main` en el commit `e2234a5` (merge del PR #60, versión 1.0.1, 30 de noviembre de 2026). La primera
-  revisión se hizo sobre la 0.3.0 (`cbc523d`); esta la actualiza a la versión de la entrega.
+- Estado de `main` en el commit `55a90c2` (merge del PR #64, versión 1.1.0, 4 de diciembre de 2026). La primera
+  revisión se hizo sobre la 0.3.0 (`cbc523d`) y la segunda sobre la 1.0.1 (`e2234a5`); esta la actualiza a la 1.1.0,
+  que agrega el versionado de los crudos con DVC.
 - Solo cuenta como evidencia lo fusionado en `main`.
 - Los PR se identificaron por sus commits de merge en el historial de `main`.
-- Después de la 1.0.1 se completó la etapa 2 con el versionado de los crudos con DVC; su sección describe ese
-  cambio.
 
 ## Resumen del estado de implementación
 
@@ -27,13 +26,13 @@ Alcance de esta revisión:
 |---|---|---|
 | 1. Definición del problema | Implementada | [README.md](../README.md#objetivo): objetivo, pregunta principal, alcance y limitaciones |
 | 2. Obtención y versionado de datos | Implementada | `make download` y [catalog/ingestions.csv](../catalog/ingestions.csv) con huellas SHA-256, y versionado de los crudos con DVC ([versionado.py](../src/health_data/ingestion/versionado.py)): un puntero por crudo en git y los archivos en el almacén del equipo |
-| 3. Validación y calidad de datos | Implementada | 9 contratos con pandera en [contratos.py](../src/health_data/calidad/contratos.py) y reporte de calidad por corrida ([v1.0.1](../reports/calidad/v1.0.1.md)) |
-| 4. Procesamiento y pipeline reproducible | Implementada | [pipeline.py](../src/health_data/pipeline.py), manifiesto por corrida y [v1.0.1.json](../reports/manifiestos/v1.0.1.json) |
-| 5. Versionado de código y del proyecto | Implementada | [CONTRIBUTING.md](../CONTRIBUTING.md), [CHANGELOG.md](../CHANGELOG.md) y tags de `v0.1.0` a `v1.0.1` |
-| 6. Automatización e integración continua | Implementada | [ci.yml](../.github/workflows/ci.yml) y [corrida en verde del merge del PR #60](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46594464967) |
+| 3. Validación y calidad de datos | Implementada | 9 contratos con pandera en [contratos.py](../src/health_data/calidad/contratos.py) y reporte de calidad por corrida ([v1.1.0](../reports/calidad/v1.1.0.md)) |
+| 4. Procesamiento y pipeline reproducible | Implementada | [pipeline.py](../src/health_data/pipeline.py), manifiesto por corrida y [v1.1.0.json](../reports/manifiestos/v1.1.0.json) |
+| 5. Versionado de código y del proyecto | Implementada | [CONTRIBUTING.md](../CONTRIBUTING.md), [CHANGELOG.md](../CHANGELOG.md) y tags de `v0.1.0` a `v1.1.0` |
+| 6. Automatización e integración continua | Implementada | [ci.yml](../.github/workflows/ci.yml) y [corrida en verde del merge del PR #64](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/47472144539) |
 | 7. Contenerización | Implementada | [Dockerfile](../Dockerfile), [docker-compose.yml](../docker-compose.yml), trabajo "Imagen de Docker" en verde y reproducción probada en Windows 11 ([issue #46](https://github.com/data-health-unison/Data-Health-MCD-Unison/issues/46)) |
 | 8. Entrenamiento, evaluación y registro del modelo | Implementada | [entrenar.py](../src/health_data/modelo/entrenar.py) y [models/tiempo_traslado/](../models/tiempo_traslado/), entrenado desde el commit limpio `b46c3a6` |
-| 9. Despliegue | Implementada | [Tablero en línea](https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app) en Streamlit Community Cloud, con [paquete_tablero.py](../src/health_data/paquete_tablero.py) y el paquete de cada versión, hasta la 1.0.1, en [paquetes_tablero.csv](../catalog/paquetes_tablero.csv) |
+| 9. Despliegue | Implementada | [Tablero en línea](https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app) en Streamlit Community Cloud, con [paquete_tablero.py](../src/health_data/paquete_tablero.py) y el paquete de cada versión, hasta la 1.1.0, en [paquetes_tablero.csv](../catalog/paquetes_tablero.csv) |
 | 10. Monitoreo | Parcial | Contratos y reporte de calidad por corrida, y [monitoreo.py](../src/health_data/modelo/monitoreo.py) para el modelo, con pruebas que comprueban que detecta la deriva; sin ejecución programada |
 
 ## 1. Definición del problema
@@ -95,8 +94,9 @@ necesita el almacén: `make download` y `make reproducir` siguen bajando de los 
 - [PR #42](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/42): restauración del caché de SAKBÉ
   publicado, para reproducir sin tokens.
 - [PR #56](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/56): volver a descargar con `--forzar` ya no pierde el crudo bueno si la descarga falla.
-- [data/raw/](../data/raw/): los 4 punteros de DVC (`*.dvc`). Sus crudos son los de la 1.0.1: las huellas del
-  catálogo coinciden con las entradas de su [manifiesto](../reports/manifiestos/v1.0.1.json).
+- [data/raw/](../data/raw/): los 4 punteros de DVC (`*.dvc`), fijados desde la 1.1.0. Sus crudos son los mismos de
+  la 1.0.1: las huellas del catálogo coinciden con las entradas de los manifiestos de la
+  [1.0.1](../reports/manifiestos/v1.0.1.json) y la [1.1.0](../reports/manifiestos/v1.1.0.json).
 - [src/health_data/ingestion/versionado.py](../src/health_data/ingestion/versionado.py) y el
   [Makefile](../Makefile): `install-datos`, `configurar-almacen`, `versionar-crudos`, `subir-crudos` y
   `bajar-crudos`. DVC es una dependencia aparte ([requirements-datos.txt](../requirements-datos.txt)), fuera de la
@@ -104,6 +104,7 @@ necesita el almacén: `make download` y `make reproducir` siguen bajando de los 
 - [tests/test_versionado.py](../tests/test_versionado.py): en el CI, cada crudo vigente del catálogo tiene su
   puntero y no sobra ninguno; en las computadoras del equipo, los crudos locales son los de los punteros. También
   prueban que no se versiona un crudo con una huella distinta a la registrada.
+- [PR #63](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/63): versionado de los crudos con DVC, comandos del almacén y sus pruebas.
 
 **Alcance:** El almacén es privado del equipo. Quien no pertenece al equipo ve en los punteros qué crudos usó cada
 versión, pero los obtiene de los sitios oficiales, así que recuperar una edición anterior depende de que la fuente
@@ -125,9 +126,9 @@ bloquear. Las reglas se documentan desde los mismos contratos.
   tabla antes de guardarla y, si tiene errores, no toca el archivo anterior.
 - [references/reglas_de_calidad.md](../references/reglas_de_calidad.md): todas las reglas por tabla, generadas con
   `make docs-calidad`; una prueba falla si el documento no está al día.
-- [reports/calidad/v1.0.1.md](../reports/calidad/v1.0.1.md): reporte de la versión 1.0.1 con 9 tablas,
-  210 comprobaciones, 0 errores y 3 advertencias: 8 localidades a más de 360 min de algún nivel, 5 rutas con
-  velocidad fuera de rango y 3 rutas más cortas por carretera que en línea recta.
+- [reports/calidad/v1.1.0.md](../reports/calidad/v1.1.0.md): reporte de la versión 1.1.0 con 9 tablas,
+  210 comprobaciones, 0 errores y 3 advertencias, las mismas de la 1.0.1: 8 localidades a más de 360 min de algún
+  nivel, 5 rutas con velocidad fuera de rango y 3 rutas más cortas por carretera que en línea recta.
 - [tests/test_calidad.py](../tests/test_calidad.py) y [tests/test_diccionarios.py](../tests/test_diccionarios.py):
   pruebas de los contratos con datos sintéticos y de que cada diccionario de `references/` liste exactamente las
   columnas de su contrato.
@@ -157,10 +158,11 @@ resultado de calidad. `make reproducir` regenera la tabla final desde cero, sin 
   versión y commit dentro de los metadatos de cada parquet.
 - [src/health_data/reproducir.py](../src/health_data/reproducir.py): restaura el caché de SAKBÉ publicado si falta y
   corre el pipeline completo.
-- [reports/manifiestos/v1.0.1.json](../reports/manifiestos/v1.0.1.json): manifiesto de la versión 1.0.1, generado
-  desde el commit `27da1a7` sin cambios pendientes. Sus 9 pasos se ejecutaron, incluidos la tabla de entrenamiento,
-  el monitoreo del modelo y el ranking. Resultado `con_advertencias`, con las mismas cifras clave y las mismas
-  huellas de las tablas que la 1.0.0 (7,297 localidades y 21,560 personas con acceso comprometido).
+- [reports/manifiestos/v1.1.0.json](../reports/manifiestos/v1.1.0.json): manifiesto de la versión 1.1.0, generado
+  desde el commit `c72b493` sin cambios pendientes. Sus 9 pasos se ejecutaron, incluidos la tabla de entrenamiento,
+  el monitoreo del modelo y el ranking. Resultado `con_advertencias`, con las mismas entradas, las mismas cifras
+  clave y la misma huella de datos en sus 11 salidas que la 1.0.1 (7,297 localidades y 21,560 personas con acceso
+  comprometido). La huella del archivo de cada parquet cambia solo por el sello de versión y commit.
 - [Makefile](../Makefile): `make data`, `make reprocesar` (regenera sin descargar), `make validar` y
   `make reproducir`.
 - [tests/test_pipeline.py](../tests/test_pipeline.py): pruebas como `test_fuente_invalida_detiene_el_ruteo` y
@@ -184,12 +186,13 @@ publicada tiene su tag, su sección en el CHANGELOG, su manifiesto y su reporte 
 - [CONTRIBUTING.md](../CONTRIBUTING.md#versiones): ramas `tipo/descripcion`, commits `tipo: descripción`, revisión
   por otro integrante, cuándo sube cada número de versión y cómo se publica una.
 - [CHANGELOG.md](../CHANGELOG.md): versiones 0.1.0 (24/11/2026), 0.2.0 y 0.3.0 (29/11/2026), 1.0.0 y 1.0.1
-  (30/11/2026), y la sección Sin publicar.
+  (30/11/2026), 1.1.0 (4/12/2026), y la sección Sin publicar.
 - [Tag v0.1.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.1.0),
   [tag v0.2.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.2.0),
   [tag v0.3.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.3.0),
-  [tag v1.0.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.0) y [tag v1.0.1](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.1): tags anotados en el
-  remoto, sobre los merges de los PR #28, #43, #53, #58 y #60.
+  [tag v1.0.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.0), [tag v1.0.1](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.1) y
+  [tag v1.1.0](https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.1.0): tags anotados en el remoto, sobre los merges de los PR #28, #43, #53, #58,
+  #60 y #64.
 - [src/health_data/\_\_init\_\_.py](../src/health_data/__init__.py) y
   [tests/test_version.py](../tests/test_version.py): la versión en un solo lugar; la prueba falla si el CHANGELOG no
   tiene su sección.
@@ -205,6 +208,8 @@ publicada tiene su tag, su sección en el CHANGELOG, su manifiesto y su reporte 
 - [PR #58](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/58): publicación de la 1.0.0, la entrega final.
 - [PR #60](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/60): publicación de la 1.0.1, con las correcciones de la prueba en Windows; mismas cifras y
   huellas que la 1.0.0.
+- [PR #64](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/64): publicación de la 1.1.0, con el versionado de los crudos; mismas cifras y huellas de datos
+  que la 1.0.1.
 
 ## 6. Automatización e integración continua
 
@@ -213,11 +218,13 @@ publicada tiene su tag, su sección en el CHANGELOG, su manifiesto y su reporte 
 **Qué hicimos:** GitHub Actions corre en cada PR a `main` y en cada push a `main`. El trabajo "Pruebas y lint" corre
 Ruff y pytest en Python 3.12. El trabajo "Imagen de Docker" construye la imagen, corre las pruebas dentro de ella,
 comprueba que el tablero responde y que `docker compose` puede escribir en `data/`. El CI corre en verde desde su
-primera corrida en `main` hasta el merge del PR #60.
+primera corrida en `main` hasta el merge del PR #64.
 
 **Evidencias:**
 - [.github/workflows/ci.yml](../.github/workflows/ci.yml): disparadores, permisos de solo lectura, cancelación de
   corridas viejas del mismo PR y los dos trabajos.
+- [Corrida del merge del PR #64](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/47472144539): CI en verde sobre la versión 1.1.0, con las
+  pruebas de los punteros de DVC también dentro de la imagen.
 - [Corrida del merge del PR #60](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46594464967): CI en verde sobre la versión 1.0.1.
 - [Corrida del merge del PR #50](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46332700767):
   CI en verde con el despliegue y el monitoreo del modelo.
@@ -225,7 +232,7 @@ primera corrida en `main` hasta el merge del PR #60.
   CI en verde sobre la versión 0.2.0.
 - [Corrida del merge del PR #35](https://github.com/data-health-unison/Data-Health-MCD-Unison/actions/runs/46302145580):
   primera corrida del CI en `main`, en verde.
-- [tests/](../tests/) y [tests/sinteticos.py](../tests/sinteticos.py): 26 archivos de prueba; las tablas sintéticas
+- [tests/](../tests/) y [tests/sinteticos.py](../tests/sinteticos.py): 27 archivos de prueba; las tablas sintéticas
   permiten probar el código sin los datos, que no están en git. Las pruebas que leen datos reales se saltan en el
   CI.
 - [PR #35](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/35): agrega el workflow con pruebas,
@@ -270,7 +277,7 @@ rutas medidas por SAKBÉ, después de comprobar su contrato. Lo evalúa con vali
 `models/tiempo_traslado/`, junto con la referencia para su monitoreo. El gradient boosting acierta el lado del
 umbral en el 95.3 % de las rutas (la fórmula, 92.6 %), con un error medio de 9.4 min (13.9). Para la versión 0.3.0
 se reentrenó desde el commit `b46c3a6`, sin cambios pendientes, y dio las mismas métricas con los mismos datos e
-hiperparámetros. Las versiones 1.0.0 y 1.0.1 usan ese mismo modelo.
+hiperparámetros. Las versiones 1.0.0, 1.0.1 y 1.1.0 usan ese mismo modelo.
 
 **Evidencias:**
 - [src/health_data/modelo/entrenar.py](../src/health_data/modelo/entrenar.py): `cargar_datos` valida el contrato,
@@ -316,8 +323,8 @@ hiperparámetros. Las versiones 1.0.0 y 1.0.1 usan ese mismo modelo.
 **Qué hicimos:** El tablero está desplegado en Streamlit Community Cloud. En la nube no hay `data/processed/`, así
 que, con `HEALTH_DATA_DATOS_PUBLICADOS=1`, el tablero baja el paquete de datos de la versión publicado en el
 Release, verifica su huella y lo extrae solo dentro de `data/processed/`. `make paquete-tablero` crea ese paquete y
-lo registra con su huella en `catalog/paquetes_tablero.csv`. Hay paquetes registrados de la 0.3.0, la 1.0.0 y la
-1.0.1, cada uno con la URL de su archivo en el Release; el tablero en línea muestra la 1.0.1.
+lo registra con su huella en `catalog/paquetes_tablero.csv`. Hay paquetes registrados de la 0.3.0, la 1.0.0, la
+1.0.1 y la 1.1.0, cada uno con la URL de su archivo en el Release; el tablero en línea muestra la 1.1.0.
 
 **Evidencias:**
 - [Tablero en línea](https://acceso-salud-sonora-unison-7ssp7xwuer3c8kitpxuacf.streamlit.app): la app publicada en
@@ -331,16 +338,16 @@ lo registra con su huella en `catalog/paquetes_tablero.csv`. Hay paquetes regist
   `app.py`, Python 3.12 y el secret que activa la descarga).
 - [CONTRIBUTING.md](../CONTRIBUTING.md#cómo-se-publica): al publicar una versión, el paquete se adjunta al Release y
   su URL se anota en el registro; al fusionarse, el tablero en línea se redespliega.
-- [catalog/paquetes_tablero.csv](../catalog/paquetes_tablero.csv): paquetes `TABLERO_v0.3.0`, `TABLERO_v1.0.0` y
-  `TABLERO_v1.0.1`, cada uno con 8 archivos, su huella `sha256:` y la URL de su archivo en el Release de su versión.
+- [catalog/paquetes_tablero.csv](../catalog/paquetes_tablero.csv): paquetes `TABLERO_v0.3.0`, `TABLERO_v1.0.0`,
+  `TABLERO_v1.0.1` y `TABLERO_v1.1.0`, cada uno con 8 archivos, su huella `sha256:` y la URL de su archivo en el Release de su versión.
 - [Makefile](../Makefile): `make paquete-tablero`.
 - [tests/test_paquete_tablero.py](../tests/test_paquete_tablero.py): pruebas como `test_rechaza_descarga_alterada`,
   `test_rechaza_rutas_fuera_de_data_processed` y `test_sin_activar_no_toca_la_red`.
 - [PR #49](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/49): despliegue del tablero con el
   paquete de datos de la versión.
 - [PR #53](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/53),
-  [PR #58](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/58) y [PR #60](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/60): paquetes del tablero de las versiones 0.3.0, 1.0.0 y
-  1.0.1.
+  [PR #58](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/58), [PR #60](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/60) y [PR #64](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/64): paquetes del tablero de las
+  versiones 0.3.0, 1.0.0, 1.0.1 y 1.1.0.
 
 ## 10. Monitoreo
 
@@ -361,9 +368,9 @@ Los avisos llegan al manifiesto y al reporte con una recomendación.
   monitor después de la tabla de entrenamiento, y un aviso del modelo deja la corrida "con advertencias".
 - [src/health_data/validacion.py](../src/health_data/validacion.py): `make validar` revisa las tablas contra sus
   contratos sin correr el pipeline.
-- [reports/calidad/v1.0.1.md](../reports/calidad/v1.0.1.md) y
-  [reports/manifiestos/v1.0.1.json](../reports/manifiestos/v1.0.1.json): la última versión publicada, contra la que
-  se compara cada corrida nueva. El monitor del modelo corre desde la 0.3.0; en la 1.0.1 la deriva sigue estable
+- [reports/calidad/v1.1.0.md](../reports/calidad/v1.1.0.md) y
+  [reports/manifiestos/v1.1.0.json](../reports/manifiestos/v1.1.0.json): la última versión publicada, contra la que
+  se compara cada corrida nueva. El monitor del modelo corre desde la 0.3.0; en la 1.1.0 la deriva sigue estable
   (PSI máximo 0.000, cero por construcción porque no hay rutas nuevas) y no hay rutas nuevas para medir el
   desempeño.
 - [src/health_data/modelo/monitoreo.py](../src/health_data/modelo/monitoreo.py): `deriva` calcula el PSI de cada
@@ -385,7 +392,7 @@ Los avisos llegan al manifiesto y al reporte con una recomendación.
 **Pendiente de completar:**
 - El monitoreo corre solo cuando alguien ejecuta `make data` o `make monitorear`; no hay una ejecución programada ni
   una revisión automática de ediciones nuevas de las fuentes.
-- El desempeño con rutas nuevas todavía no se ha medido: el reporte de la v1.0.1 registra 0 rutas posteriores al
+- El desempeño con rutas nuevas todavía no se ha medido: el reporte de la v1.1.0 registra 0 rutas posteriores al
   entrenamiento (se necesitan 200). Se medirá al volver a rutear, después de la actualización de la red del 15 de
   diciembre.
 - El tablero desplegado no tiene monitoreo de disponibilidad, errores o uso.
