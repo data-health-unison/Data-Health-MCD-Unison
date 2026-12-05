@@ -9,6 +9,13 @@ Cada pull request agrega su línea en **Sin publicar**, en el apartado que le to
 
 ## [Sin publicar]
 
+## [1.1.0] - 2026-12-04
+
+Implementa la etapa 2 de MLOps (obtención y versionado de datos): los cuatro crudos quedan versionados con DVC,
+con su puntero en git y los archivos en el almacén del equipo. Los punteros fijan los mismos crudos de la 1.0.1,
+así que no cambian datos ni cifras. El manifiesto de esta versión está en `reports/manifiestos/v1.1.0.json` y su
+reporte de calidad en `reports/calidad/v1.1.0.md`.
+
 ### Agregado
 
 - Versionado de los crudos con DVC (etapa 2 de MLOps, que pasa a *Implementada*). Cada crudo tiene un puntero en
@@ -225,7 +232,8 @@ Ruteo completo del 16 al 18 de octubre de 2026; tabla final con 7,297 localidade
 - 20,520 personas viven a más de 2 horas de un hospital y 9,822 a más de 3.
 - Con un umbral de 90 min al hospital serían 39,835 personas; con 60 min, 99,333.
 
-[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v1.0.1...HEAD
+[Sin publicar]: https://github.com/data-health-unison/Data-Health-MCD-Unison/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.1.0
 [1.0.1]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.1
 [1.0.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v1.0.0
 [0.3.0]: https://github.com/data-health-unison/Data-Health-MCD-Unison/releases/tag/v0.3.0
