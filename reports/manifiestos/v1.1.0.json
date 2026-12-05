@@ -1,0 +1,1823 @@
+{
+  "proyecto": "Data Health MCD Unison",
+  "id_corrida": "20261204T200756",
+  "resultado": "con_advertencias",
+  "corrida": {
+    "inicio": "2026-12-04T20:07:56-07:00",
+    "duracion_segundos": 29.27,
+    "version": "1.1.0",
+    "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+    "rama": "chore/version-1.1.0",
+    "cambios_sin_commit": [],
+    "argumentos": {
+      "forzar": false,
+      "reprocesar": true
+    },
+    "entorno": {
+      "python": "3.12.4",
+      "plataforma": "macOS-26.7.1-arm64-arm-64bit",
+      "paquetes": {
+        "pandas": "2.2.3",
+        "numpy": "2.1.3",
+        "pyarrow": "18.1.0",
+        "streamlit": "1.41.1",
+        "plotly": "5.24.1",
+        "kaleido": "0.2.1",
+        "requests": "2.32.3",
+        "PyYAML": "6.0.2",
+        "geopandas": "1.1.4",
+        "openpyxl": "3.1.5",
+        "pandera": "0.36.0",
+        "scikit-learn": "1.9.1",
+        "mlflow-skinny": "3.18.0",
+        "SQLAlchemy": "2.1.9",
+        "alembic": "1.20.1",
+        "skops": "0.16.0",
+        "pytest": "8.3.4",
+        "ruff": "0.8.4"
+      }
+    }
+  },
+  "entradas": {
+    "crudos": [
+      {
+        "id_fuente": "INEGI-POP-001",
+        "edicion": "2020",
+        "ruta": "data/raw/iter_26csv20.zip",
+        "huella": "sha256:3f3795a7963d9ccdba0b19f61f7b70326ee3a48ef5af6b6b65486ff53542c366",
+        "bytes": 787787,
+        "estado": "reutilizado",
+        "registrada": false
+      },
+      {
+        "id_fuente": "SALUD-001",
+        "edicion": "2026-08",
+        "ruta": "data/raw/ESTABLECIMIENTO_SALUD_202608.xlsx",
+        "huella": "sha256:5a1cfbe7062b41d9e51249aa4b5fc8a1e623e935882e97fb5f0aac797165c95b",
+        "bytes": 26524116,
+        "estado": "reutilizado",
+        "registrada": false
+      },
+      {
+        "id_fuente": "INEGI-GEO-001",
+        "edicion": "2025-07",
+        "ruta": "data/raw/mg2025_26_sonora.zip",
+        "huella": "sha256:d7ba6400ba89a0925a38dd67a0d0228f5d99a47e135667c48105c4732bbf0188",
+        "bytes": 72687404,
+        "estado": "reutilizado",
+        "registrada": false
+      },
+      {
+        "id_fuente": "CONEVAL-ACC-001",
+        "edicion": "2020",
+        "ruta": "data/raw/coneval_gacp2020_localidades.zip",
+        "huella": "sha256:f3b55b871607987eabaec555f33a864cb0d4f43f6cc785a8c3d9351f9861faca",
+        "bytes": 12310059,
+        "estado": "reutilizado",
+        "registrada": false
+      }
+    ],
+    "cache_sakbe": {
+      "ruta": "data/interim/sakbe_cache.sqlite",
+      "respuestas": 37555,
+      "exitosas": 36591,
+      "primera_consulta": "2026-10-16T18:41:15",
+      "ultima_consulta": "2026-10-18T19:00:23",
+      "huella_contenido": "sha256:27fa25b9746d1f03c1aa24013e15d6e01f0b37cb4c134af87a8e81d5fd707c9b",
+      "respaldo": "sakbe_cache_20261125T010835.sqlite.gz"
+    }
+  },
+  "pasos": [
+    {
+      "nombre": "cartografia",
+      "estado": "ejecutado",
+      "segundos": 0.0,
+      "detalle": "",
+      "tablas": []
+    },
+    {
+      "nombre": "procesar CONEVAL-ACC-001",
+      "estado": "ejecutado",
+      "segundos": 1.47,
+      "detalle": "",
+      "tablas": [
+        "coneval-acc-001_localidades.parquet"
+      ]
+    },
+    {
+      "nombre": "procesar INEGI-POP-001",
+      "estado": "ejecutado",
+      "segundos": 0.32,
+      "detalle": "",
+      "tablas": [
+        "inegi-pop-001_localidades.parquet"
+      ]
+    },
+    {
+      "nombre": "procesar SALUD-001",
+      "estado": "ejecutado",
+      "segundos": 13.05,
+      "detalle": "",
+      "tablas": [
+        "salud-001_establecimientos.parquet"
+      ]
+    },
+    {
+      "nombre": "procesar INEGI-GEO-001",
+      "estado": "ejecutado",
+      "segundos": 0.59,
+      "detalle": "",
+      "tablas": [
+        "inegi-geo-001_municipios.parquet",
+        "inegi-geo-001_localidades_amanzanadas.parquet",
+        "inegi-geo-001_localidades_puntuales.parquet"
+      ]
+    },
+    {
+      "nombre": "ruteo",
+      "estado": "ejecutado",
+      "segundos": 2.13,
+      "detalle": "",
+      "tablas": [
+        "accesibilidad_localidades.parquet"
+      ]
+    },
+    {
+      "nombre": "rutas de entrenamiento",
+      "estado": "ejecutado",
+      "segundos": 6.25,
+      "detalle": "",
+      "tablas": [
+        "rutas_entrenamiento.parquet"
+      ]
+    },
+    {
+      "nombre": "monitoreo del modelo",
+      "estado": "ejecutado",
+      "segundos": 3.01,
+      "detalle": "Estado: sin_datos.",
+      "tablas": []
+    },
+    {
+      "nombre": "ranking de ubicaciones",
+      "estado": "ejecutado",
+      "segundos": 1.18,
+      "detalle": "",
+      "tablas": [
+        "simulacion_ubicaciones.parquet"
+      ]
+    }
+  ],
+  "salidas": [
+    {
+      "ruta": "data/processed/accesibilidad_localidades.parquet",
+      "huella": "sha256:6baa67ef427218866ac751af6d27318c5825ea5b483e8832389cfc90dab40ea8",
+      "bytes": 560502,
+      "filas": 7297,
+      "columnas": 34,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:14-07:00"
+      },
+      "huella_datos": "sha256:f751ad0ad68cb006ad1150f2f98857fc3a3fd4f95a72441cfad46ffbf0c5e580",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/coneval-acc-001_localidades.parquet",
+      "huella": "sha256:b5f1fcc63c71a48270530a5061ef3815b1abf90f8f4cdc1c998c94707417aefa",
+      "bytes": 170737,
+      "filas": 7300,
+      "columnas": 10,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:07:58-07:00"
+      },
+      "huella_datos": "sha256:7d4682d622829218a7a12d66552e763384508c66b255db8e682fccb1a4e9bbd3",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/geografia/mexico_entidades.geojson",
+      "huella": "sha256:a8e7cc681e94777a0dd82b3c371a1e462a7c28c26569618304a57a1a19a6f33e",
+      "bytes": 203544
+    },
+    {
+      "ruta": "data/processed/geografia/sonora_municipios.geojson",
+      "huella": "sha256:7d9dd414a87001a54d9dc6afac62a1372cece323b5fe497f82f2e6376e50891b",
+      "bytes": 2999749
+    },
+    {
+      "ruta": "data/processed/inegi-geo-001_localidades_amanzanadas.parquet",
+      "huella": "sha256:32f0bdf16d82734f3ec08cd808c52be846e0e717eaae33d21c4a0b218b540187",
+      "bytes": 1233407,
+      "filas": 955,
+      "columnas": 9,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:12-07:00"
+      },
+      "huella_datos": "sha256:68b5ecab96502bcccfe0a32646b795d6de840ce4251e4e26ef4e507801d876e4",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/inegi-geo-001_localidades_puntuales.parquet",
+      "huella": "sha256:e2326a48e95401888d6d420bb7f25fd58867460c186834aa9e254bd1d870cb14",
+      "bytes": 655403,
+      "filas": 16223,
+      "columnas": 10,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:12-07:00"
+      },
+      "huella_datos": "sha256:66c45cb2640dad5998a05ed875775e775835e4fc134f205a040361a707d0b536",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/inegi-geo-001_municipios.parquet",
+      "huella": "sha256:808d486962e991a485095a1beb93e005f62e3499597cc0e4364595af5e55cd0b",
+      "bytes": 1567143,
+      "filas": 72,
+      "columnas": 6,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:12-07:00"
+      },
+      "huella_datos": "sha256:5cf909ed650a5133bbb659824ef888a8b9f4e935a2b0e26be8a5755e227913fc",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/inegi-pop-001_localidades.parquet",
+      "huella": "sha256:0bbd3eeb1fb4fdcce147ffc77e1178ba26c17d729a47c60af8d2ef0b5783db62",
+      "bytes": 492420,
+      "filas": 7300,
+      "columnas": 26,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:07:58-07:00"
+      },
+      "huella_datos": "sha256:d74fe41e5985993463fab062c48e88b51b74c7472e1895c61f4d8007495fde8e",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/rutas_entrenamiento.parquet",
+      "huella": "sha256:97ab1ba457aacd0fc480d8b52cca823adb8aeb467b532afa11af61053530b72f",
+      "bytes": 937177,
+      "filas": 29921,
+      "columnas": 13,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:21-07:00"
+      },
+      "huella_datos": "sha256:e8ce01f34e4e38d3a906aebfb8534db90442d5c1e49f92310c1ce38cd6005f1a",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/salud-001_establecimientos.parquet",
+      "huella": "sha256:d427edd3cf18f594ad7905285ce3a5d75118a11ed1f911b2ee5e6d0a4379a679",
+      "bytes": 142806,
+      "filas": 917,
+      "columnas": 30,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:11-07:00"
+      },
+      "huella_datos": "sha256:cfa0cc86d6370795e9be47ecd28b080b2bf4a992b06b709de5be588afc705437",
+      "al_dia": true
+    },
+    {
+      "ruta": "data/processed/simulacion_ubicaciones.parquet",
+      "huella": "sha256:da4e8e2239d9167b5ff604c10b8fcca65d6ea998c5a171bb901587d84e94635c",
+      "bytes": 41824,
+      "filas": 616,
+      "columnas": 15,
+      "sello": {
+        "version": "1.1.0",
+        "commit": "c72b493962c915c58de6d300e8d4f91f34b770ec",
+        "cambios_sin_commit": false,
+        "generado_en": "2026-12-04T20:08:25-07:00"
+      },
+      "huella_datos": "sha256:2893f4196b3a2425939123af45e372ca77411a9cae0d0ed39410c826a34ee493",
+      "al_dia": true
+    }
+  ],
+  "calidad": {
+    "paso": true,
+    "errores": 0,
+    "advertencias": 3,
+    "comprobaciones": 210,
+    "tablas": [
+      {
+        "tabla": "coneval-acc-001_localidades.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 10 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 4 dígitos"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "grado_accesibilidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, sin nulos, uno de: MUY ALTO | ALTO | MEDIO | BAJO | MUY BAJO"
+          },
+          {
+            "nombre": "transporte_publico",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, sin nulos, uno de: 2,500 HAB. O MAS, CABECERA O MENOS DE 20 MIN | 20 MIN A 1 H | MAS DE 1 H A 1.5 H | MAS DE 1.5 H A 2 H, O NO ESPECIFICADA | SIN TRANSPORTE PUBLICO O MAS DE 2 H"
+          },
+          {
+            "nombre": "tiempo_centro_servicios",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, sin nulos, uno de: MENOS DE 1 HR. | 1 A 2 HRS. | 2 A 3 HRS. | 3 A 4 HRS. | MAS DE 4 HRS."
+          },
+          {
+            "nombre": "distancia_carretera",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, sin nulos, uno de: <= 1,000 | > 1,000 Y < 2,000 | >= 2,000"
+          },
+          {
+            "nombre": "cvegeo es cve_ent + cve_mun + cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "filas_esperadas",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "7,300 filas; se esperaban 7,300 (CONEVAL 2020).",
+            "valor": 7300,
+            "esperado": 7300
+          }
+        ]
+      },
+      {
+        "tabla": "inegi-pop-001_localidades.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 26 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 4 dígitos"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "localidad_original",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "latitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "tamano_localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, sin nulos, código de tamaño de INEGI (1 a 14)"
+          },
+          {
+            "nombre": "disponibilidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: COMPLETA | CONFIDENCIAL | NO DISPONIBLE"
+          },
+          {
+            "nombre": "vivienda_colectiva",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "bool, sin nulos"
+          },
+          {
+            "nombre": "poblacion_total",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "poblacion_60_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "pct_60_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_con_discapacidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "pct_con_discapacidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_sin_afiliacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "pct_sin_afiliacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_3_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_lengua_indigena",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "pct_lengua_indigena",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "viviendas_habitadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "viviendas_con_caracteristicas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "viviendas_sin_auto_ni_moto",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Int64, ≥ 0"
+          },
+          {
+            "nombre": "pct_viviendas_sin_auto_ni_moto",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "cvegeo es cve_ent + cve_mun + cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_60_y_mas ≤ poblacion_total",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_con_discapacidad ≤ poblacion_total",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_sin_afiliacion ≤ poblacion_total",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_3_y_mas ≤ poblacion_total",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_lengua_indigena ≤ poblacion_3_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "viviendas_con_caracteristicas ≤ viviendas_habitadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "viviendas_sin_auto_ni_moto ≤ viviendas_con_caracteristicas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_total_estatal",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las localidades suman 2,944,840 habitantes; el total estatal de ITER es 2,944,840.",
+            "valor": 2944840,
+            "esperado": 2944840
+          },
+          {
+            "nombre": "nulos_solo_en_confidenciales",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Los conteos solo faltan en localidades CONFIDENCIAL o NO DISPONIBLE.",
+            "valor": 0
+          },
+          {
+            "nombre": "filas_esperadas",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "7,300 filas; se esperaban 7,300 (ITER 2020).",
+            "valor": 7300,
+            "esperado": 7300
+          }
+        ]
+      },
+      {
+        "tabla": "salud-001_establecimientos.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 30 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "clues",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave CLUES (5 letras y 6 dígitos)"
+          },
+          {
+            "nombre": "nombre_unidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "nombre_comercial",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos"
+          },
+          {
+            "nombre": "clave_institucion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 letras"
+          },
+          {
+            "nombre": "institucion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "sector",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: PUBLICO | PRIVADO"
+          },
+          {
+            "nombre": "institucion_administradora",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "tipo_establecimiento",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "tipologia",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "nivel_atencion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: PRIMER NIVEL | SEGUNDO NIVEL | TERCER NIVEL | NO APLICA"
+          },
+          {
+            "nombre": "estrato",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: URBANO | RURAL"
+          },
+          {
+            "nombre": "jurisdiccion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, 4 dígitos"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos"
+          },
+          {
+            "nombre": "vialidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python]"
+          },
+          {
+            "nombre": "numero_exterior",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python]"
+          },
+          {
+            "nombre": "asentamiento",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python]"
+          },
+          {
+            "nombre": "codigo_postal",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], 5 dígitos"
+          },
+          {
+            "nombre": "fecha_inicio_operacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "datetime64[ns]"
+          },
+          {
+            "nombre": "latitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "fuente_coordenada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: CLUES | VERIFICADA | INVALIDA"
+          },
+          {
+            "nombre": "latitud_original",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64"
+          },
+          {
+            "nombre": "longitud_original",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64"
+          },
+          {
+            "nombre": "observaciones",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python]"
+          },
+          {
+            "nombre": "comentarios_validacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python]"
+          },
+          {
+            "nombre": "cvegeo es cve_ent + cve_mun + cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "destinos_de_ambos_niveles",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "764 establecimientos cuentan como centro de salud y 109 como hospital."
+          },
+          {
+            "nombre": "coordenadas_invalidas",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "Todos tienen coordenadas válidas.",
+            "valor": 0
+          }
+        ]
+      },
+      {
+        "tabla": "inegi-geo-001_municipios.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 6 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de municipio de Sonora (26 y 3 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, 3 dígitos"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "area_km2",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, > 0"
+          },
+          {
+            "nombre": "geometry",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "cualquier tipo, sin nulos"
+          },
+          {
+            "nombre": "filas_esperadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "72 filas; se esperaban 72 (los 72 municipios de Sonora).",
+            "valor": 72,
+            "esperado": 72
+          },
+          {
+            "nombre": "geometrias",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todas presentes, de tipo Polygon o MultiPolygon, en EPSG:6372."
+          },
+          {
+            "nombre": "geometrias_validas",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "Todas las geometrías son válidas.",
+            "valor": 0
+          }
+        ]
+      },
+      {
+        "tabla": "inegi-geo-001_localidades_amanzanadas.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 9 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 4 dígitos"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "ambito",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: URBANA | RURAL"
+          },
+          {
+            "nombre": "area_km2",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, > 0"
+          },
+          {
+            "nombre": "geometry",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "cualquier tipo, sin nulos"
+          },
+          {
+            "nombre": "cvegeo es cve_ent + cve_mun + cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "geometrias",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todas presentes, de tipo Polygon o MultiPolygon, en EPSG:6372."
+          },
+          {
+            "nombre": "geometrias_validas",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "Todas las geometrías son válidas.",
+            "valor": 0
+          }
+        ]
+      },
+      {
+        "tabla": "inegi-geo-001_localidades_puntuales.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 10 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_ent",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: 26"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 4 dígitos"
+          },
+          {
+            "nombre": "cve_ageb",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 4 caracteres"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "plano",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: SI | NO | CROQUIS"
+          },
+          {
+            "nombre": "en_amanzanadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "bool, sin nulos"
+          },
+          {
+            "nombre": "geometry",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "cualquier tipo, sin nulos"
+          },
+          {
+            "nombre": "cvegeo es cve_ent + cve_mun + cve_loc",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "geometrias",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todas presentes, de tipo Point, en EPSG:6372."
+          }
+        ]
+      },
+      {
+        "tabla": "accesibilidad_localidades.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [
+          {
+            "nombre": "tiempos_plausibles",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "8 localidades a más de 360 min de algún nivel (por ejemplo Trasquila (San Rafael), Aquítuni, Charco de Piedra); revisar que sean reales. Las 8 de la versión 0.2.0 ya se revisaron: ver «¿Por qué hay localidades a más de 6 horas?» en el diccionario de la tabla final.",
+            "valor": 8
+          }
+        ],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 34 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "locality_id",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, sin repetidos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "locality_name",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "municipality_name",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "population",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "latitude",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitude",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "nearest_primary_clues",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, clave CLUES (5 letras y 6 dígitos)"
+          },
+          {
+            "nombre": "primary_distance_km",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "primary_time_min",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, > 0"
+          },
+          {
+            "nombre": "primary_method",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: sakbe | coneval | estimado"
+          },
+          {
+            "nombre": "nearest_secondary_clues",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, clave CLUES (5 letras y 6 dígitos)"
+          },
+          {
+            "nombre": "secondary_distance_km",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "secondary_time_min",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, > 0"
+          },
+          {
+            "nombre": "secondary_method",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: sakbe | coneval | estimado"
+          },
+          {
+            "nombre": "routing_status",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: ok | parcial | sin_ruta | estimado"
+          },
+          {
+            "nombre": "routing_consulted_at",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos"
+          },
+          {
+            "nombre": "disponibilidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "object, sin nulos, uno de: COMPLETA | CONFIDENCIAL | NO DISPONIBLE"
+          },
+          {
+            "nombre": "poblacion_60_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "pct_60_y_mas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_con_discapacidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "pct_con_discapacidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_sin_afiliacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "pct_sin_afiliacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_lengua_indigena",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "pct_lengua_indigena",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "viviendas_habitadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "viviendas_sin_auto_ni_moto",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "pct_viviendas_sin_auto_ni_moto",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "grado_accesibilidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, uno de: MUY ALTO | ALTO | MEDIO | BAJO | MUY BAJO"
+          },
+          {
+            "nombre": "transporte_publico",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, uno de: 2,500 HAB. O MAS, CABECERA O MENOS DE 20 MIN | 20 MIN A 1 H | MAS DE 1 H A 1.5 H | MAS DE 1.5 H A 2 H, O NO ESPECIFICADA | SIN TRANSPORTE PUBLICO O MAS DE 2 H"
+          },
+          {
+            "nombre": "tiempo_centro_servicios",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, uno de: MENOS DE 1 HR. | 1 A 2 HRS. | 2 A 3 HRS. | 3 A 4 HRS. | MAS DE 4 HRS."
+          },
+          {
+            "nombre": "distancia_carretera",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "category, uno de: <= 1,000 | > 1,000 Y < 2,000 | >= 2,000"
+          },
+          {
+            "nombre": "pct_sin_auto",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, entre 0 y 100"
+          },
+          {
+            "nombre": "poblacion_discapacidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_60_y_mas ≤ population",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "localidades_completas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 7,297 localidades de ITER, sin las 3 excluidas.",
+            "valor": 7297,
+            "esperado": 7297
+          },
+          {
+            "nombre": "poblacion_igual_a_iter",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Coincide en las 7,297 localidades (2,944,824 habitantes).",
+            "valor": 0
+          },
+          {
+            "nombre": "destinos_validos",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todos los destinos existen en CLUES y son del nivel que les toca.",
+            "valor": 0
+          },
+          {
+            "nombre": "cobertura_ruteo_sakbe",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "Ruta SAKBÉ en ambos niveles en 7,239 de 7,297 localidades (99.2%). Error debajo de 95%, advertencia debajo de 99%.",
+            "valor": 0.9921,
+            "esperado": 0.99
+          },
+          {
+            "nombre": "tiempos_plausibles",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "8 localidades a más de 360 min de algún nivel (por ejemplo Trasquila (San Rafael), Aquítuni, Charco de Piedra); revisar que sean reales. Las 8 de la versión 0.2.0 ya se revisaron: ver «¿Por qué hay localidades a más de 6 horas?» en el diccionario de la tabla final.",
+            "valor": 8
+          },
+          {
+            "nombre": "hospital_mas_cerca_que_centro_de_salud",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "En ninguna localidad el hospital queda más cerca que el centro de salud.",
+            "valor": 0
+          },
+          {
+            "nombre": "localidades_sin_consultar",
+            "paso": true,
+            "severidad": "advertencia",
+            "detalle": "Todas las localidades se consultaron en SAKBÉ.",
+            "valor": 0
+          }
+        ]
+      },
+      {
+        "tabla": "rutas_entrenamiento.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [
+          {
+            "nombre": "velocidad_plausible",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "5 rutas con velocidad implícita fuera de 15 a 110 km/h; revisar antes de entrenar.",
+            "valor": 5
+          },
+          {
+            "nombre": "carretera_no_mas_corta_que_recta",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "3 rutas más cortas por carretera que en línea recta: SAKBÉ mide desde el punto de la red más cercano a la localidad, que puede quedar lejos de ella.",
+            "valor": 3
+          }
+        ],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 13 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "cve_mun",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, 3 dígitos"
+          },
+          {
+            "nombre": "nivel",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: primer | segundo"
+          },
+          {
+            "nombre": "clues",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, clave CLUES (5 letras y 6 dígitos)"
+          },
+          {
+            "nombre": "rango_candidato",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, entre 1 y 5"
+          },
+          {
+            "nombre": "latitud_origen",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitud_origen",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "latitud_destino",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitud_destino",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "distancia_recta_km",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "distancia_km",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "tiempo_min",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, > 0"
+          },
+          {
+            "nombre": "consultado_en",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "cve_mun es la del cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "una sola ruta por localidad, nivel y destino",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "origenes_en_iter",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 7,241 localidades de origen están en ITER y no están excluidas.",
+            "valor": 0
+          },
+          {
+            "nombre": "destinos_del_nivel",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todos los destinos existen en CLUES y son de su nivel.",
+            "valor": 0
+          },
+          {
+            "nombre": "velocidad_plausible",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "5 rutas con velocidad implícita fuera de 15 a 110 km/h; revisar antes de entrenar.",
+            "valor": 5
+          },
+          {
+            "nombre": "carretera_no_mas_corta_que_recta",
+            "paso": false,
+            "severidad": "advertencia",
+            "detalle": "3 rutas más cortas por carretera que en línea recta: SAKBÉ mide desde el punto de la red más cercano a la localidad, que puede quedar lejos de ella.",
+            "valor": 3
+          }
+        ]
+      },
+      {
+        "tabla": "simulacion_ubicaciones.parquet",
+        "paso": true,
+        "errores": [],
+        "advertencias": [],
+        "comprobaciones": [
+          {
+            "nombre": "columnas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Las 15 columnas del contrato, sin columnas de más."
+          },
+          {
+            "nombre": "nivel",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, uno de: primer | segundo"
+          },
+          {
+            "nombre": "cvegeo",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, clave de localidad de Sonora (26 y 7 dígitos)"
+          },
+          {
+            "nombre": "localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "municipio",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "string[python], sin nulos, no vacío"
+          },
+          {
+            "nombre": "poblacion",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "latitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, latitud de Sonora (25.5 a 33.0)"
+          },
+          {
+            "nombre": "longitud",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "float64, sin nulos, longitud de Sonora (−116.0 a −108.0)"
+          },
+          {
+            "nombre": "personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "localidades_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "poblacion_60_y_mas_beneficiada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_con_discapacidad_beneficiada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_sin_afiliacion_beneficiada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_lengua_indigena_beneficiada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "poblacion_sin_auto_estimada_beneficiada",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, ≥ 0"
+          },
+          {
+            "nombre": "rango",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "int64, sin nulos, > 0"
+          },
+          {
+            "nombre": "una sola fila por nivel y localidad",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "el rango va de 1 en 1 dentro de cada nivel",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "a mejor rango, más personas beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_60_y_mas_beneficiada ≤ personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_con_discapacidad_beneficiada ≤ personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_sin_afiliacion_beneficiada ≤ personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_lengua_indigena_beneficiada ≤ personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "poblacion_sin_auto_estimada_beneficiada ≤ personas_beneficiadas",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Se cumple."
+          },
+          {
+            "nombre": "ubicaciones_en_la_tabla_final",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Todas las ubicaciones son localidades de la tabla final, con su población.",
+            "valor": 0
+          },
+          {
+            "nombre": "beneficio_posible",
+            "paso": true,
+            "severidad": "error",
+            "detalle": "Ninguna pasa de las 21,560 personas con acceso comprometido.",
+            "valor": 0
+          }
+        ]
+      }
+    ]
+  },
+  "cifras": {
+    "localidades": 7297,
+    "poblacion": 2944824,
+    "localidades_con_acceso_comprometido": 882,
+    "poblacion_con_acceso_comprometido": 21560,
+    "pct_poblacion_con_acceso_comprometido": 0.73,
+    "pct_localidades_con_ruta_sakbe": 99.21
+  },
+  "monitoreo": {
+    "fecha": "2026-12-04T20:08:24-07:00",
+    "estado": "sin_datos",
+    "recomendacion": "Ninguna por ahora. Al volver a rutear (después de cada actualización de la red, el 15 de diciembre), correr `make data`: el monitor medirá el desempeño con las rutas nuevas.",
+    "avisos": [],
+    "deriva": {
+      "estado": "estable",
+      "psi_maximo": 0.0,
+      "variable_con_mas_cambio": "distancia_recta_km",
+      "por_variable": {
+        "distancia_recta_km": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "segundo_nivel": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "latitud_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "longitud_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "latitud_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "longitud_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "delta_latitud": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "delta_longitud": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "grado_accesibilidad_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "transporte_publico_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "tiempo_centro_servicios_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "distancia_carretera_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "tamano_localidad_origen": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "grado_accesibilidad_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "transporte_publico_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "tiempo_centro_servicios_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "distancia_carretera_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        },
+        "tamano_localidad_destino": {
+          "psi": 0.0,
+          "estado": "estable"
+        }
+      }
+    },
+    "desempeno": {
+      "rutas_nuevas": 0,
+      "referencia": {
+        "filas": 29921,
+        "error_absoluto_medio_min": 9.413295809382266,
+        "error_relativo_mediano": 0.17880914511557283,
+        "acierto_umbral": 0.9525416931252297,
+        "acierto_cerca_del_umbral": 0.8278655326042932
+      },
+      "estado": "sin_datos",
+      "detalle": "0 rutas nuevas desde el entrenamiento (se necesitan 200); el desempeño se medirá al volver a rutear con `make rutas`."
+    },
+    "referencia": {
+      "creada_en": "2026-11-29T18:52:09-07:00",
+      "filas": 29921,
+      "consultado_hasta": "2026-10-18T19:00:23"
+    }
+  },
+  "advertencias": [
+    "accesibilidad_localidades.parquet · tiempos_plausibles: 8 localidades a más de 360 min de algún nivel (por ejemplo Trasquila (San Rafael), Aquítuni, Charco de Piedra); revisar que sean reales. Las 8 de la versión 0.2.0 ya se revisaron: ver «¿Por qué hay localidades a más de 6 horas?» en el diccionario de la tabla final.",
+    "rutas_entrenamiento.parquet · velocidad_plausible: 5 rutas con velocidad implícita fuera de 15 a 110 km/h; revisar antes de entrenar.",
+    "rutas_entrenamiento.parquet · carretera_no_mas_corta_que_recta: 3 rutas más cortas por carretera que en línea recta: SAKBÉ mide desde el punto de la red más cercano a la localidad, que puede quedar lejos de ella."
+  ]
+}
