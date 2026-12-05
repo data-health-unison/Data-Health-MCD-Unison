@@ -66,6 +66,10 @@ make download FUENTE=SALUD-001
 | `notas` | Observaciones de la descarga; vacío si no hay |
 | `url_descarga` | Enlace directo usado en la descarga (distinto de `url_fuente`, que lleva a la página de la fuente) |
 
+La última fila con estado `ok` de cada fuente es su crudo vigente, y es el que versiona DVC: `make versionar-crudos`
+actualiza su puntero en `data/raw/` solo si el archivo tiene la huella registrada aquí (ver
+[Versionado de los crudos](../README.md#versionado-de-los-crudos-equipo)).
+
 ## respaldos.csv
 
 Lo llena `make respaldo-sakbe`, con una fila por respaldo distinto del anterior. El archivo comprimido no va en

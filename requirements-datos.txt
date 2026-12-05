@@ -1,0 +1,12 @@
+# Dependencias para versionar los datos crudos con DVC (solo el equipo).
+#
+# Instalación:
+#   make install-datos
+#
+# Notas:
+# - No hacen falta para reproducir el proyecto: el público descarga los crudos de los sitios
+#   oficiales (make download) y la imagen de Docker no las incluye.
+# - DVC guarda en git la huella de cada crudo (data/raw/*.dvc) y los archivos en el almacén que
+#   cada quien configura (make configurar-almacen RUTA=...).
+
+dvc==3.67.1

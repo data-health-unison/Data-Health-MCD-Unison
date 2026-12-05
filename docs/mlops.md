@@ -18,13 +18,15 @@ Alcance de esta revisión:
   revisión se hizo sobre la 0.3.0 (`cbc523d`); esta la actualiza a la versión de la entrega.
 - Solo cuenta como evidencia lo fusionado en `main`.
 - Los PR se identificaron por sus commits de merge en el historial de `main`.
+- Después de la 1.0.1 se completó la etapa 2 con el versionado de los crudos con DVC; su sección describe ese
+  cambio.
 
 ## Resumen del estado de implementación
 
 | Etapa | Estado | Evidencia principal |
 |---|---|---|
 | 1. Definición del problema | Implementada | [README.md](../README.md#objetivo): objetivo, pregunta principal, alcance y limitaciones |
-| 2. Obtención y versionado de datos | Parcial | `make download` y [catalog/ingestions.csv](../catalog/ingestions.csv) con huellas SHA-256; los crudos no tienen almacén de versiones |
+| 2. Obtención y versionado de datos | Implementada | `make download` y [catalog/ingestions.csv](../catalog/ingestions.csv) con huellas SHA-256, y versionado de los crudos con DVC ([versionado.py](../src/health_data/ingestion/versionado.py)): un puntero por crudo en git y los archivos en el almacén del equipo |
 | 3. Validación y calidad de datos | Implementada | 9 contratos con pandera en [contratos.py](../src/health_data/calidad/contratos.py) y reporte de calidad por corrida ([v1.0.1](../reports/calidad/v1.0.1.md)) |
 | 4. Procesamiento y pipeline reproducible | Implementada | [pipeline.py](../src/health_data/pipeline.py), manifiesto por corrida y [v1.0.1.json](../reports/manifiestos/v1.0.1.json) |
 | 5. Versionado de código y del proyecto | Implementada | [CONTRIBUTING.md](../CONTRIBUTING.md), [CHANGELOG.md](../CHANGELOG.md) y tags de `v0.1.0` a `v1.0.1` |
@@ -57,12 +59,19 @@ de Cirugía Global).
 
 ## 2. Obtención y versionado de datos
 
-**Estado:** Parcial
+**Estado:** Implementada
 
 **Qué hicimos:** Cada fuente aprobada se descarga con `make download FUENTE=<id>` desde el enlace de
 `config/fuentes_health.yaml`. La descarga se valida y queda en `catalog/ingestions.csv` con fecha, URL y huella
 SHA-256; si un crudo ya existe y su huella no coincide con la registrada, la descarga se detiene. El caché de SAKBÉ
 (37,555 respuestas) se respalda con su huella y su URL de descarga queda en el registro.
+
+Los crudos se versionan con DVC. Git guarda un puntero por crudo (`data/raw/<archivo>.dvc`, con su huella MD5 y su
+tamaño), así que cada commit y cada tag fijan los crudos exactos con que se obtuvieron las cifras. Los archivos viven
+en un almacén que cada integrante configura en su máquina (`make configurar-almacen`, fuera de git); la copia del
+equipo está en una carpeta compartida de Google Drive. `make versionar-crudos` solo actualiza un puntero si el crudo tiene la huella
+SHA-256 registrada, y `make bajar-crudos` comprueba lo que baja contra el catálogo del mismo commit. El público no
+necesita el almacén: `make download` y `make reproducir` siguen bajando de los sitios oficiales.
 
 **Evidencias:**
 - [src/health_data/ingestion/descarga.py](../src/health_data/ingestion/descarga.py): descarga con reintentos,
@@ -86,10 +95,19 @@ SHA-256; si un crudo ya existe y su huella no coincide con la registrada, la des
 - [PR #42](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/42): restauración del caché de SAKBÉ
   publicado, para reproducir sin tokens.
 - [PR #56](https://github.com/data-health-unison/Data-Health-MCD-Unison/pull/56): volver a descargar con `--forzar` ya no pierde el crudo bueno si la descarga falla.
+- [data/raw/](../data/raw/): los 4 punteros de DVC (`*.dvc`). Sus crudos son los de la 1.0.1: las huellas del
+  catálogo coinciden con las entradas de su [manifiesto](../reports/manifiestos/v1.0.1.json).
+- [src/health_data/ingestion/versionado.py](../src/health_data/ingestion/versionado.py) y el
+  [Makefile](../Makefile): `install-datos`, `configurar-almacen`, `versionar-crudos`, `subir-crudos` y
+  `bajar-crudos`. DVC es una dependencia aparte ([requirements-datos.txt](../requirements-datos.txt)), fuera de la
+  imagen de Docker.
+- [tests/test_versionado.py](../tests/test_versionado.py): en el CI, cada crudo vigente del catálogo tiene su
+  puntero y no sobra ninguno; en las computadoras del equipo, los crudos locales son los de los punteros. También
+  prueban que no se versiona un crudo con una huella distinta a la registrada.
 
-**Pendiente de completar:** Las huellas dicen si un crudo cambió, pero no permiten recuperar una versión anterior.
-`data/raw/` no está en git ni en un almacén versionado de datos, y volver a obtener una edición depende de que la
-fuente la siga publicando. Solo el caché de SAKBÉ tiene una copia publicada por versión.
+**Alcance:** El almacén es privado del equipo. Quien no pertenece al equipo ve en los punteros qué crudos usó cada
+versión, pero los obtiene de los sitios oficiales, así que recuperar una edición anterior depende de que la fuente
+la siga publicando. Los punteros empiezan en la 1.1.0; las versiones anteriores quedan descritas por sus manifiestos.
 
 ## 3. Validación y calidad de datos
 

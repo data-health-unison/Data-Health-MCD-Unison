@@ -50,8 +50,12 @@ htmlcov/
 # ============================================================
 
 # Raw downloaded data should never be committed
-data/raw/*
+# (`?*` equivale a `*` para git; se escribe así porque DVC lee `data/raw/*` como si ignorara la carpeta
+# entera y entonces no encuentra los .dvc de abajo)
+data/raw/?*
 !data/raw/.gitkeep
+# ...pero sí sus punteros de DVC: la huella de cada crudo (los archivos viven en el almacén del equipo)
+!data/raw/*.dvc
 
 # Intermediate generated datasets
 data/interim/*
